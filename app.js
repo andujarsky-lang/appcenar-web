@@ -2,11 +2,14 @@ const express = require('express');
 const { engine } = require('express-handlebars');
 const session = require('express-session');
 const path = require('path');
-require('dotenv').config();
+
+const config = require('./config/environment');
+const { connectDatabase } = require('./config/database');
+const authRoutes = require('./routes/authRoutes');
 
 const app = express();
 
-// Configuración del motor de plantillas Handlebars
+// Configuración de Handlebars
 app.engine('hbs', engine({
     extname: '.hbs',
     defaultLayout: 'layout',
@@ -33,7 +36,7 @@ app.use(express.json());
 
 // Configuración de sesiones
 app.use(session({
-    secret: process.env.SESSION_SECRET || 'appcenar-secret-temporal',
+    secret: config.sessionSecret,
     resave: false,
     saveUninitialized: false,
     cookie: {
@@ -42,20 +45,20 @@ app.use(session({
     }
 }));
 
-// Compartir información de la sesión con las vistas
+// Compartir información de sesión con las vistas
 app.use((req, res, next) => {
-
     const role = req.session.user?.role;
 
     res.locals.isClient = role === 'Client';
     res.locals.isCommerce = role === 'Commerce';
     res.locals.isDelivery = role === 'Delivery';
     res.locals.isAdmin = role === 'Admin';
+    res.locals.isAuthenticated = Boolean(req.session.user);
 
     next();
 });
 
-// Ruta inicial
+// Página principal
 app.get('/', (req, res) => {
     res.render('home', {
         title: 'AppCenar',
@@ -63,10 +66,25 @@ app.get('/', (req, res) => {
     });
 });
 
+// Rutas de autenticación
+app.use('/', authRoutes);
 
 // Iniciar servidor
-const PORT = process.env.PORT || 3000;
+const PORT = config.port;
 
-app.listen(PORT, () => {
-    console.log(`AppCenar funcionando en http://localhost:${PORT}`);
-});
+connectDatabase()
+    .then(() => {
+        app.listen(PORT, () => {
+            console.log(
+                `AppCenar funcionando en http://localhost:${PORT}`
+            );
+        });
+    })
+    .catch((error) => {
+        console.error(
+            'Error al conectar con MongoDB:',
+            error.message
+        );
+
+        process.exit(1);
+    });
