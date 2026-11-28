@@ -1,0 +1,94 @@
+<div class="container py-5">
+
+    <div class="mb-4">
+        <a href="javascript:history.back()" class="text-decoration-none">
+            ← Volver a comercios
+        </a>
+
+        <h1 class="display-5 fw-bold mt-3">
+            {{commerce.name}}
+        </h1>
+
+        <p class="text-secondary">
+            {{commerce.description}}
+        </p>
+
+        <p class="text-secondary">
+            <strong>Horario:</strong>
+            {{commerce.openingTime}} - {{commerce.closingTime}}
+        </p>
+    </div>
+
+    {{#if categories}}
+
+        {{#each categories}}
+
+            <section class="mb-5">
+
+                <div class="mb-3">
+                    <h2 class="h3 fw-bold">{{name}}</h2>
+
+                    {{#if description}}
+                        <p class="text-secondary">{{description}}</p>
+                    {{/if}}
+                </div>
+
+                <div class="row g-4">
+
+                    {{#each products}}
+
+                        <div class="col-sm-6 col-lg-4">
+                            <div class="card h-100 shadow-sm border-0">
+
+                                <img
+                                    src="{{image}}"
+                                    class="card-img-top"
+                                    alt="{{name}}"
+                                    style="height: 200px; object-fit: cover;"
+                                >
+
+                                <div class="card-body d-flex flex-column">
+
+                                    <h3 class="h5 fw-bold">
+                                        {{name}}
+                                    </h3>
+
+                                    <p class="text-secondary">
+                                        {{description}}
+                                    </p>
+
+                                    <p class="fw-bold fs-5 mt-auto mb-0">
+                                        RD$ {{price}}
+                                    </p>
+
+                                </div>
+
+                            </div>
+                        </div>
+
+                    {{else}}
+
+                        <div class="col-12">
+                            <div class="alert alert-light border">
+                                Todavía no hay productos disponibles
+                                en esta categoría.
+                            </div>
+                        </div>
+
+                    {{/each}}
+
+                </div>
+
+            </section>
+
+        {{/each}}
+
+    {{else}}
+
+        <div class="alert alert-info">
+            Este comercio todavía no tiene categorías disponibles.
+        </div>
+
+    {{/if}}
+
+</div>

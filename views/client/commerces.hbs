@@ -1,0 +1,146 @@
+<div class="container py-5">
+
+    <div class="mb-4">
+        <a href="/client/home" class="text-decoration-none">
+            ← Volver al inicio
+        </a>
+
+        <h1 class="display-5 fw-bold mt-3">
+            {{commerceType.name}}
+        </h1>
+
+        <p class="text-secondary">
+            {{commerceType.description}}
+        </p>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <form method="GET"
+                  action="/client/commerce-types/{{commerceType._id}}"
+                  class="row g-2">
+
+                <div class="col-md-10">
+                    <input
+                        type="search"
+                        name="search"
+                        class="form-control"
+                        placeholder="Buscar comercio por nombre"
+                        value="{{search}}"
+                    >
+                </div>
+
+                <div class="col-md-2">
+                    <button type="submit"
+                            class="btn btn-primary w-100">
+                        Buscar
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 fw-bold">Comercios disponibles</h2>
+
+        <span class="badge bg-primary">
+            {{totalCommerces}} comercios
+        </span>
+    </div>
+
+    <div class="row g-4">
+
+        {{#each commerces}}
+
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 shadow-sm border-0">
+
+                    <div class="card-body p-4 d-flex flex-column">
+
+                        <h3 class="h5 fw-bold">
+                            {{name}}
+                        </h3>
+
+                        <p class="text-secondary">
+                            {{description}}
+                        </p>
+
+                        <p class="mb-1">
+                            <strong>Teléfono:</strong> {{phone}}
+                        </p>
+
+                        <p class="mb-3">
+                            <strong>Horario:</strong>
+                            {{openingTime}} - {{closingTime}}
+                        </p>
+
+                        {{#if isFavorite}}
+                            <span class="badge bg-danger mb-3">
+                                ★ Favorito
+                            </span>
+                        {{/if}}
+
+                        <a href="/client/commerces/{{_id}}/products"
+                           class="btn btn-primary mt-auto">
+                            Ver productos
+                        </a>
+
+{{#if isFavorite}}
+
+    <form
+        action="/client/favorites/{{_id}}/remove"
+        method="POST"
+    >
+        <button
+            type="submit"
+            class="btn btn-outline-danger w-100 mt-2"
+        >
+            Quitar de favoritos
+        </button>
+        <input
+    type="hidden"
+    name="returnTo"
+    value="/client/commerce-types/{{../commerceType._id}}"
+>
+    </form>
+
+{{else}}
+
+    <form
+        action="/client/favorites/{{_id}}"
+        method="POST"
+    >
+        <button
+            type="submit"
+            class="btn btn-outline-primary w-100 mt-2"
+        >
+            Agregar a favoritos
+        </button>
+
+        <input
+    type="hidden"
+    name="returnTo"
+    value="/client/commerce-types/{{../commerceType._id}}{{#if ../search}}?search={{../search}}{{/if}}"
+>
+    </form>
+
+{{/if}}
+                    </div>
+
+                </div>
+            </div>
+
+        {{else}}
+
+            <div class="col-12">
+                <div class="alert alert-info">
+                    No se encontraron comercios para esta búsqueda.
+                </div>
+            </div>
+
+        {{/each}}
+
+    </div>
+
+</div>

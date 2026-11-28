@@ -1,0 +1,104 @@
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-1">Mis favoritos</h1>
+            <p class="text-muted mb-0">
+                Aquí encontrarás los comercios que has guardado.
+            </p>
+        </div>
+
+        <a href="/client/home" class="btn btn-outline-secondary">
+            Volver al inicio
+        </a>
+    </div>
+
+    {{#if commerces.length}}
+
+        <div class="row g-4">
+
+            {{#each commerces}}
+
+                <div class="col-md-6 col-lg-4">
+
+                    <div class="card h-100 shadow-sm">
+
+                        {{#if logo}}
+                            <img
+                                src="{{logo}}"
+                                class="card-img-top"
+                                alt="Logo de {{name}}"
+                                style="height: 180px; object-fit: contain;"
+                            >
+                        {{/if}}
+
+                        <div class="card-body d-flex flex-column">
+
+                            <h5 class="card-title">
+                                {{name}}
+                            </h5>
+
+                            <p class="card-text text-muted">
+                                {{#if description}}
+                                    {{description}}
+                                {{else}}
+                                    Sin descripción disponible.
+                                {{/if}}
+                            </p>
+
+                            {{#if commerceType.name}}
+                                <span class="badge bg-light text-dark mb-3">
+                                    {{commerceType.name}}
+                                </span>
+                            {{/if}}
+
+                            <a
+                                href="/client/commerces/{{_id}}/products"
+                                class="btn btn-primary mt-auto mb-2"
+                            >
+                                Ver productos
+                            </a>
+
+                            <form
+                                action="/client/favorites/{{_id}}/remove"
+                                method="POST"
+                            >
+                                <button
+                                    type="submit"
+                                    class="btn btn-outline-danger w-100"
+                                >
+                                    Quitar de favoritos
+                                </button>
+
+                                <input
+    type="hidden"
+    name="returnTo"
+    value="/client/favorites"
+>
+                            </form>
+
+                        </div>
+                    </div>
+
+                </div>
+
+            {{/each}}
+
+        </div>
+
+    {{else}}
+
+        <div class="alert alert-info text-center">
+            <h5>No tienes comercios favoritos todavía.</h5>
+            <p class="mb-3">
+                Explora los comercios y guarda los que más te interesen.
+            </p>
+
+            <a href="/client/home" class="btn btn-primary">
+                Explorar comercios
+            </a>
+        </div>
+
+    {{/if}}
+
+</div>

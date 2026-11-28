@@ -11,53 +11,90 @@
         </div>
     </div>
 
-    <div class="row g-4">
-
-        <div class="col-md-4">
-            <div class="card h-100 shadow-sm border-0">
-                <div class="card-body p-4 d-flex flex-column">
-                    <h2 class="h5 fw-bold">Explorar comercios</h2>
-                    <p class="text-secondary">
-                        Descubre los comercios disponibles y conoce sus ofertas.
-                    </p>
-                    <a href="/client/commerce-types"
-                       class="btn btn-primary mt-auto">
-                        Explorar ahora
-                    </a>
-                </div>
+    <section class="mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="h3 fw-bold mb-1">Tipos de comercios</h2>
+                <p class="text-secondary mb-0">
+                    Explora las categorías de comercios disponibles.
+                </p>
             </div>
         </div>
 
-        <div class="col-md-4">
-            <div class="card h-100 shadow-sm border-0">
-                <div class="card-body p-4 d-flex flex-column">
-                    <h2 class="h5 fw-bold">Mis pedidos</h2>
+        <div class="row g-4">
+
+            {{#each commerceTypes}}
+    <div class="col-sm-6 col-lg-4">
+        <div class="card h-100 shadow-sm border-0">
+            <div class="card-body p-4 d-flex flex-column">
+
+                <h3 class="h5 fw-bold">{{name}}</h3>
+
+                {{#if description}}
                     <p class="text-secondary">
-                        Consulta el estado y el historial de tus pedidos.
+                        {{description}}
                     </p>
-                    <a href="/client/orders"
-                       class="btn btn-outline-primary mt-auto">
-                        Ver mis pedidos
-                    </a>
-                </div>
+                {{else}}
+                    <p class="text-secondary">
+                        Explora los comercios de este tipo.
+                    </p>
+                {{/if}}
+
+                <a href="/client/commerce-types/{{_id}}"
+                   class="btn btn-primary mt-auto">
+                    Ver comercios
+                </a>
+
             </div>
         </div>
-
-        <div class="col-md-4">
-            <div class="card h-100 shadow-sm border-0">
-                <div class="card-body p-4 d-flex flex-column">
-                    <h2 class="h5 fw-bold">Mis favoritos</h2>
-                    <p class="text-secondary">
-                        Accede rápidamente a tus comercios preferidos.
-                    </p>
-                    <a href="/client/favorites"
-                       class="btn btn-outline-primary mt-auto">
-                        Ver favoritos
-                    </a>
-                </div>
-            </div>
-        </div>
-
     </div>
+{{else}}
+    <div class="col-12">
+        <div class="alert alert-info mb-0">
+            Todavía no hay tipos de comercio disponibles.
+        </div>
+    </div>
+{{/each}}
+
+        </div>
+    </section>
+
+    <section>
+        <h2 class="h3 fw-bold mb-4">Mi cuenta</h2>
+
+        <div class="row g-4">
+
+            <div class="col-md-6">
+                <div class="card h-100 shadow-sm border-0">
+                    <div class="card-body p-4 d-flex flex-column">
+                        <h3 class="h5 fw-bold">Mis pedidos</h3>
+                        <p class="text-secondary">
+                            Consulta el estado y el historial de tus pedidos.
+                        </p>
+                        <a href="/client/orders"
+                           class="btn btn-outline-primary mt-auto">
+                            Ver mis pedidos
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card h-100 shadow-sm border-0">
+                    <div class="card-body p-4 d-flex flex-column">
+                        <h3 class="h5 fw-bold">Mis favoritos</h3>
+                        <p class="text-secondary">
+                            Accede rápidamente a tus comercios preferidos.
+                        </p>
+                        <a href="/client/favorites"
+                           class="btn btn-outline-primary mt-auto">
+                            Ver favoritos
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
 
 </div>
