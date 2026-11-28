@@ -1,5 +1,3 @@
-const { USER_ROLES } = require('../constants/domain');
-
 const requireAuth = (req, res, next) => {
     if (!req.session.user) {
         return res.redirect('/login');

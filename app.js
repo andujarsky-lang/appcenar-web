@@ -6,6 +6,7 @@ const path = require('path');
 const config = require('./config/environment');
 const { connectDatabase } = require('./config/database');
 const authRoutes = require('./routes/authRoutes');
+const clientRoutes = require('./routes/clientRoutes');
 
 const app = express();
 
@@ -68,6 +69,9 @@ app.get('/', (req, res) => {
 
 // Rutas de autenticación
 app.use('/', authRoutes);
+
+// Rutas del cliente
+app.use('/client', clientRoutes);
 
 // Iniciar servidor
 const PORT = config.port;

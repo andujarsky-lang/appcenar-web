@@ -12,7 +12,9 @@ const {
     register,
     activateAccount,
     showForgotPassword,
+    forgotPassword,
     showResetPassword,
+    resetPassword,
 } = require('../controllers/authController');
 
 router.get('/login', requireGuest, showLogin);
@@ -23,9 +25,12 @@ router.post('/logout', logout);
 router.get('/register', requireGuest, showRegister);
 router.post('/register', requireGuest, uploadRegistrationImage, register);
 
-router.get('/activate', activateAccount);
+router.get('/confirm-email', activateAccount);
 
 router.get('/forgot-password', requireGuest, showForgotPassword);
 router.get('/reset-password', requireGuest, showResetPassword);
+
+router.post('/forgot-password', requireGuest, forgotPassword);
+router.post('/reset-password', requireGuest, resetPassword);
 
 module.exports = router;

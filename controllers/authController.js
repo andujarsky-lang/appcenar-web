@@ -6,6 +6,8 @@ const {
 
 const {
   activateAccount: activateAccountService,
+  forgotPassword: forgotPasswordService,
+  resetPassword: resetPasswordService,
 } = require('../services/authService');
 
 const showLogin = (req, res) => {
@@ -210,6 +212,34 @@ const showForgotPassword = (req, res) => {
     });
 };
 
+const forgotPassword = async (req, res) => {
+    try {
+        const { userNameOrEmail } = req.body;
+
+        if (!userNameOrEmail || !userNameOrEmail.trim()) {
+            return res.status(400).render('auth/forgotPassword', {
+                title: 'Recuperar contraseña',
+                error: 'Introduce tu correo electrónico o nombre de usuario.',
+            });
+        }
+
+        await forgotPasswordService(userNameOrEmail.trim());
+
+        return res.render('auth/forgotPassword', {
+            title: 'Recuperar contraseña',
+            success: 'Si la cuenta existe, recibirás instrucciones para recuperar tu contraseña.',
+        });
+
+    } catch (error) {
+        console.error('Error al solicitar recuperación:', error);
+
+        return res.status(error.status || 500).render('auth/forgotPassword', {
+            title: 'Recuperar contraseña',
+            error: error.data?.message || 'No fue posible procesar la solicitud. Inténtalo nuevamente.',
+        });
+    }
+};
+
 const showResetPassword = (req, res) => {
     if (req.session.user) {
         return res.redirect('/');
@@ -230,6 +260,63 @@ const showResetPassword = (req, res) => {
     });
 };
 
+const resetPassword = async (req, res) => {
+    try {
+        const { token, password, confirmPassword } = req.body;
+
+        if (!token) {
+            return res.status(400).render('auth/login', {
+                title: 'Iniciar sesión',
+                error: 'El enlace de recuperación no contiene un token válido.',
+            });
+        }
+
+        if (!password || !confirmPassword) {
+            return res.status(400).render('auth/resetPassword', {
+                title: 'Restablecer contraseña',
+                token,
+                error: 'Completa ambos campos de contraseña.',
+            });
+        }
+
+        if (password.length < 8) {
+            return res.status(400).render('auth/resetPassword', {
+                title: 'Restablecer contraseña',
+                token,
+                error: 'La contraseña debe tener al menos 8 caracteres.',
+            });
+        }
+
+        if (password !== confirmPassword) {
+            return res.status(400).render('auth/resetPassword', {
+                title: 'Restablecer contraseña',
+                token,
+                error: 'Las contraseñas no coinciden.',
+            });
+        }
+
+        const result = await resetPasswordService(
+            token,
+            password,
+            confirmPassword
+        );
+
+        return res.render('auth/login', {
+            title: 'Iniciar sesión',
+            success: result.message || 'Tu contraseña ha sido restablecida correctamente.',
+        });
+
+    } catch (error) {
+        console.error('Error al restablecer la contraseña:', error);
+
+        return res.status(error.status || 500).render('auth/resetPassword', {
+            title: 'Restablecer contraseña',
+            token: req.body.token,
+            error: error.data?.message || 'No fue posible restablecer la contraseña.',
+        });
+    }
+};
+
 module.exports = {
     showLogin,
     login,
@@ -238,5 +325,7 @@ module.exports = {
     register,
     activateAccount,
     showForgotPassword,
+    forgotPassword,
     showResetPassword,
+    resetPassword,
 };
