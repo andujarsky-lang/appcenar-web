@@ -10,6 +10,8 @@ const {
   resetPassword: resetPasswordService,
 } = require('../services/authService');
 
+const { CommerceType } = require('../models');
+
 const showLogin = (req, res) => {
   if (req.session.user) {
     return res.redirect('/');
@@ -67,15 +69,31 @@ const logout = (req, res) => {
   });
 };
 
-const showRegister = (req, res) => {
+const showRegister = async (req, res) => {
   if (req.session.user) {
     return res.redirect('/');
   }
 
-  return res.render('auth/register', {
-    title: 'Crear cuenta',
-    commerceTypes: [],
-  });
+  try {
+    const commerceTypes = await CommerceType.find({
+      isActive: true,
+    })
+      .sort({ name: 1 })
+      .lean();
+
+    return res.render('auth/register', {
+      title: 'Crear cuenta',
+      commerceTypes,
+    });
+  } catch (error) {
+    console.error('Error al cargar los tipos de comercio:', error);
+
+    return res.status(500).render('auth/register', {
+      title: 'Crear cuenta',
+      commerceTypes: [],
+      error: 'No fue posible cargar los tipos de comercio.',
+    });
+  }
 };
 
 const register = async (req, res) => {
