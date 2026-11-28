@@ -1,0 +1,90 @@
+<section class="admin-page">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <p class="text-uppercase text-primary fw-semibold small mb-1">Administración</p>
+            <h1 class="h2 mb-1">Dashboard</h1>
+            <p class="text-secondary mb-0">Resumen actualizado de la operación de AppCenar.</p>
+        </div>
+        <a class="btn btn-outline-primary" href="/admin/users/clients">
+            Gestionar usuarios
+        </a>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-sm-6 col-xl-3">
+            <article class="card admin-metric-card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <span class="metric-label">Pedidos totales</span>
+                    <strong class="metric-value">{{metrics.orders.total}}</strong>
+                    <span class="text-secondary">{{metrics.orders.today}} creados hoy</span>
+                </div>
+            </article>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <article class="card admin-metric-card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <span class="metric-label">Productos</span>
+                    <strong class="metric-value">{{metrics.products.total}}</strong>
+                    <span class="text-secondary">Registrados en el sistema</span>
+                </div>
+            </article>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <article class="card admin-metric-card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <span class="metric-label">Comercios activos</span>
+                    <strong class="metric-value">{{metrics.commerces.active}}</strong>
+                    <span class="text-secondary">{{metrics.commerces.inactive}} inactivos</span>
+                </div>
+            </article>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <article class="card admin-metric-card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <span class="metric-label">Clientes activos</span>
+                    <strong class="metric-value">{{metrics.clients.active}}</strong>
+                    <span class="text-secondary">{{metrics.clients.inactive}} inactivos</span>
+                </div>
+            </article>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <article class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <h2 class="h5 mb-3">Disponibilidad de repartidores</h2>
+                    <div class="d-flex justify-content-between py-2 border-bottom">
+                        <span>Activos</span>
+                        <strong class="text-success">{{metrics.deliveries.active}}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between py-2">
+                        <span>Inactivos</span>
+                        <strong class="text-secondary">{{metrics.deliveries.inactive}}</strong>
+                    </div>
+                    <a class="btn btn-sm btn-outline-primary mt-3" href="/admin/users/deliveries">
+                        Ver repartidores
+                    </a>
+                </div>
+            </article>
+        </div>
+        <div class="col-lg-7">
+            <article class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <h2 class="h5 mb-3">Accesos rápidos</h2>
+                    <div class="list-group list-group-flush">
+                        <a class="list-group-item list-group-item-action px-0 d-flex justify-content-between" href="/admin/users/clients">
+                            Clientes <span aria-hidden="true">→</span>
+                        </a>
+                        <a class="list-group-item list-group-item-action px-0 d-flex justify-content-between" href="/admin/users/commerces">
+                            Comercios <span aria-hidden="true">→</span>
+                        </a>
+                        <a class="list-group-item list-group-item-action px-0 d-flex justify-content-between" href="/admin/users/admins">
+                            Administradores <span aria-hidden="true">→</span>
+                        </a>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </div>
+</section>

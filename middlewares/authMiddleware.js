@@ -31,7 +31,47 @@ const requireRole = (...allowedRoles) => {
     };
 };
 
+const requireActiveRole = (...allowedRoles) => {
+    return async (req, res, next) => {
+        if (!req.session.user) {
+            return res.redirect('/login');
+        }
+
+        try {
+            const { User } = require('../models');
+            const user = await User.findById(req.session.user.id)
+                .populate('role', 'name')
+                .lean();
+
+            if (!user?.isActive) {
+                return req.session.destroy(() => {
+                    res.clearCookie('connect.sid');
+                    res.redirect('/login');
+                });
+            }
+
+            if (!allowedRoles.includes(user.role?.name)) {
+                return res.status(403).render('error', {
+                    title: 'Acceso denegado',
+                    message:
+                        'No tienes permisos para acceder a esta sección.',
+                });
+            }
+
+            return next();
+        } catch (error) {
+            console.error('Error al validar la sesión:', error);
+
+            return res.status(500).render('error', {
+                title: 'Error',
+                message: 'No fue posible validar tu sesión.',
+            });
+        }
+    };
+};
+
 module.exports = {
+    requireActiveRole,
     requireAuth,
     requireGuest,
     requireRole,
