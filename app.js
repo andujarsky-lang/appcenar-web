@@ -7,6 +7,7 @@ const path = require('path');
 const config = require('./config/environment');
 const { connectDatabase } = require('./config/database');
 const authRoutes = require('./routes/authRoutes');
+const adminRoutes = require('./routes/adminRoutes');
 const clientRoutes = require('./routes/clientRoutes');
 const commerceRoutes = require('./routes/commerceRoutes');
 const deliveryRoutes = require('./routes/deliveryRoutes');
@@ -92,6 +93,9 @@ app.use('/commerce', commerceRoutes);
 
 // Rutas del delivery
 app.use('/delivery', deliveryRoutes);
+
+// Rutas administrativas
+app.use('/admin', adminRoutes);
 
 // Iniciar servidor
 const PORT = config.port;
