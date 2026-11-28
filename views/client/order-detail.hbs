@@ -1,0 +1,75 @@
+<div class="container py-5">
+    <a href="/client/orders" class="btn btn-outline-secondary mb-4">
+        ← Volver a mis pedidos
+    </a>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+            <h1 class="h3 mb-3">Detalle del pedido</h1>
+
+            <p class="text-muted mb-1">
+                Número de pedido: #{{order._id}}
+            </p>
+
+            <p class="mb-1">
+                <strong>Comercio:</strong> {{order.commerce.name}}
+            </p>
+
+            <p class="mb-1">
+                <strong>Estado:</strong> {{order.status}}
+            </p>
+
+            <p class="mb-4">
+                <strong>Fecha:</strong> {{order.createdAt}}
+            </p>
+
+            <hr>
+
+            <h2 class="h5 mb-3">Productos</h2>
+
+            {{#each order.items}}
+                <div class="d-flex justify-content-between align-items-start border-bottom py-3">
+                    <div>
+                        <h3 class="h6 mb-1">{{name}}</h3>
+                        <p class="text-muted mb-0">
+                            Cantidad: {{quantity}}
+                        </p>
+                        <p class="text-muted mb-0">
+                            Precio unitario: RD$ {{unitPrice}}
+                        </p>
+                    </div>
+
+                    <strong>RD$ {{lineTotal}}</strong>
+                </div>
+            {{/each}}
+
+            <hr>
+
+            <h2 class="h5 mb-3">Dirección de entrega</h2>
+
+            <p class="mb-1"><strong>{{order.addressSnapshot.label}}</strong></p>
+            <p class="mb-1">{{order.addressSnapshot.street}}</p>
+            <p class="mb-1">{{order.addressSnapshot.sector}}, {{order.addressSnapshot.city}}</p>
+            <p class="mb-3">Referencia: {{order.addressSnapshot.reference}}</p>
+
+            <hr>
+
+            <div class="ms-auto" style="max-width: 350px;">
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Subtotal:</span>
+                    <span>RD$ {{order.subtotal}}</span>
+                </div>
+
+                <div class="d-flex justify-content-between mb-2">
+                    <span>ITBIS ({{order.itbisPercentage}}%):</span>
+                    <span>RD$ {{order.itbisAmount}}</span>
+                </div>
+
+                <div class="d-flex justify-content-between border-top pt-3">
+                    <strong>Total:</strong>
+                    <strong>RD$ {{order.total}}</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

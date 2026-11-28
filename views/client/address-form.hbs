@@ -1,0 +1,129 @@
+<div class="container py-5">
+
+    <div class="mb-4">
+        <a href="/client/addresses" class="text-decoration-none">
+            ← Volver a mis direcciones
+        </a>
+
+        <h1 class="display-5 fw-bold mt-3">
+            {{#if address}}
+                Editar dirección
+            {{else}}
+                Agregar dirección
+            {{/if}}
+        </h1>
+
+        <p class="text-secondary">
+            Completa los datos de tu dirección de entrega.
+        </p>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+
+            <form
+                action="{{#if address}}/client/addresses/{{address._id}}/edit{{else}}/client/addresses{{/if}}"
+                method="POST"
+            >
+
+                <div class="mb-3">
+                    <label for="label" class="form-label">
+                        Etiqueta
+                    </label>
+
+                    <input
+                        type="text"
+                        id="label"
+                        name="label"
+                        class="form-control"
+                        placeholder="Ej. Casa, Trabajo"
+                        value="{{address.label}}"
+                        maxlength="80"
+                        required
+                    >
+                </div>
+
+                <div class="mb-3">
+                    <label for="street" class="form-label">
+                        Calle y número
+                    </label>
+
+                    <input
+                        type="text"
+                        id="street"
+                        name="street"
+                        class="form-control"
+                        value="{{address.street}}"
+                        required
+                    >
+                </div>
+
+                <div class="mb-3">
+                    <label for="sector" class="form-label">
+                        Sector
+                    </label>
+
+                    <input
+                        type="text"
+                        id="sector"
+                        name="sector"
+                        class="form-control"
+                        value="{{address.sector}}"
+                        required
+                    >
+                </div>
+
+                <div class="mb-3">
+                    <label for="city" class="form-label">
+                        Ciudad
+                    </label>
+
+                    <input
+                        type="text"
+                        id="city"
+                        name="city"
+                        class="form-control"
+                        value="{{address.city}}"
+                        required
+                    >
+                </div>
+
+                <div class="mb-4">
+                    <label for="reference" class="form-label">
+                        Referencia
+                    </label>
+
+                    <textarea
+                        id="reference"
+                        name="reference"
+                        class="form-control"
+                        rows="3"
+                        required
+                    >{{address.reference}}</textarea>
+                </div>
+
+                <div class="d-flex gap-2">
+
+                    <button type="submit" class="btn btn-primary">
+                        {{#if address}}
+                            Guardar cambios
+                        {{else}}
+                            Registrar dirección
+                        {{/if}}
+                    </button>
+
+                    <a
+                        href="/client/addresses"
+                        class="btn btn-outline-secondary"
+                    >
+                        Cancelar
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
