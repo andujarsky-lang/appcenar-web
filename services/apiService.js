@@ -1,4 +1,5 @@
 const config = require('../config/environment');
+const { getAuthToken } = require('./requestContext');
 
 const request = async (endpoint, options = {}) => {
     const url = `${config.apiBaseUrl}${endpoint}`;
@@ -11,6 +12,12 @@ const request = async (endpoint, options = {}) => {
 
     if (options.body && !isFormData) {
         headers['Content-Type'] = 'application/json';
+    }
+
+    const token = getAuthToken();
+
+    if (token) {
+        headers.Authorization = `Bearer ${token}`;
     }
 
     try {
@@ -63,7 +70,34 @@ const post = (endpoint, body, options = {}) =>
             : JSON.stringify(body),
     });
 
+const put = (endpoint, body, options = {}) =>
+    request(endpoint, {
+        ...options,
+        method: 'PUT',
+        body: body instanceof FormData
+            ? body
+            : JSON.stringify(body),
+    });
+
+const patch = (endpoint, body, options = {}) =>
+    request(endpoint, {
+        ...options,
+        method: 'PATCH',
+        body: body instanceof FormData
+            ? body
+            : JSON.stringify(body),
+    });
+
+const del = (endpoint, options = {}) =>
+    request(endpoint, {
+        ...options,
+        method: 'DELETE',
+    });
+
 module.exports = {
     get,
     post,
+    put,
+    patch,
+    del,
 };

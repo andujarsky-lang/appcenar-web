@@ -43,7 +43,12 @@ const {
     showOrderDetail,
 } = require('../controllers/clientOrderController');
 
+const {
+    showProfile,
+    updateProfile,
+} = require('../controllers/clientProfileController');
 
+const { uploadProfileImage } = require('../middlewares/uploadMiddleware');
 // ==========================================
 // INICIO DEL CLIENTE
 // ==========================================
@@ -54,7 +59,24 @@ router.get(
     showClientHome
 );
 
+// ==========================================
+// PERFIL DEL CLIENTE
+// ==========================================
 
+// Mostrar perfil.
+router.get(
+    '/profile',
+    requireRole('Client'),
+    showProfile
+);
+
+// Procesar actualización del perfil.
+router.post(
+    '/profile',
+    requireRole('Client'),
+    uploadProfileImage,
+    updateProfile
+);
 // ==========================================
 // CATÁLOGO DE COMERCIOS
 // ==========================================

@@ -1,5 +1,12 @@
 const { post } = require('./apiService');
 
+const login = (userNameOrEmail, password) => {
+    return post('/auth/login', {
+        userNameOrEmail,
+        password,
+    });
+};
+
 const activateAccount = (token) => {
     return post('/auth/confirm-email', { token });
 };
@@ -19,6 +26,7 @@ const resetPassword = (token, password, confirmPassword) => {
 };
 
 module.exports = {
+    login,
     activateAccount,
     forgotPassword,
     resetPassword,

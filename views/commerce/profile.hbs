@@ -1,0 +1,39 @@
+<div class="container py-4">
+    <h1 class="mb-4">Perfil del comercio</h1>
+
+    <form action="/commerce/profile" method="POST" enctype="multipart/form-data">
+        <div class="mb-3">
+            <label class="form-label">Correo electrónico</label>
+            <input type="email" name="email" class="form-control"
+                value="{{profile.email}}" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Teléfono</label>
+            <input type="tel" name="phone" class="form-control"
+                value="{{profile.phone}}" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Hora de apertura</label>
+            <input type="time" name="openingTime" class="form-control"
+                value="{{profile.commerce.openingTime}}" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Hora de cierre</label>
+            <input type="time" name="closingTime" class="form-control"
+                value="{{profile.commerce.closingTime}}" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Logo del comercio</label>
+            <input type="file" name="logo" class="form-control"
+                accept="image/png,image/jpeg,image/webp">
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Guardar cambios
+        </button>
+    </form>
+</div>

@@ -1,0 +1,162 @@
+<div class="container py-5">
+
+    <!-- Encabezado -->
+    <div class="mb-4">
+
+        <a href="/client/home" class="text-decoration-none">
+            &larr; Volver al inicio
+        </a>
+
+        <h1 class="display-5 fw-bold mt-3">
+            Mi perfil
+        </h1>
+
+        <p class="text-secondary">
+            Consulta y actualiza tu información personal.
+        </p>
+
+    </div>
+
+    <!-- Mensajes -->
+    {{#if error}}
+        <div class="alert alert-danger" role="alert">
+            {{error}}
+        </div>
+    {{/if}}
+
+    {{#if success}}
+        <div class="alert alert-success" role="alert">
+            {{success}}
+        </div>
+    {{/if}}
+
+    <!-- Formulario -->
+    <div class="card shadow-sm border-0">
+
+        <div class="card-body p-4">
+
+            <form
+                action="/client/profile"
+                method="POST"
+                enctype="multipart/form-data"
+            >
+
+                <!-- Foto de perfil -->
+                <div class="mb-4">
+
+                    <label class="form-label fw-semibold">
+                        Foto de perfil
+                    </label>
+
+                    {{#if profile.profileImage}}
+                        <div class="mb-3">
+                            <img
+                                src="{{profile.profileImage}}"
+                                alt="Foto de perfil actual"
+                                class="rounded-circle border"
+                                width="120"
+                                height="120"
+                                style="object-fit: cover;"
+                            >
+                        </div>
+                    {{/if}}
+
+                    <input
+                        type="file"
+                        id="profileImage"
+                        name="profileImage"
+                        class="form-control"
+                        accept="image/jpeg,image/png,image/webp"
+                    >
+
+                    <div class="form-text">
+                        La foto es opcional. Formatos permitidos:
+                        JPG, PNG y WebP. Tamaño máximo: 2 MB.
+                    </div>
+
+                </div>
+
+                <hr class="my-4">
+
+                <!-- Nombre -->
+                <div class="mb-3">
+
+                    <label for="firstName" class="form-label">
+                        Nombre
+                    </label>
+
+                    <input
+                        type="text"
+                        id="firstName"
+                        name="firstName"
+                        class="form-control"
+                        value="{{profile.firstName}}"
+                        maxlength="80"
+                        required
+                    >
+
+                </div>
+
+                <!-- Apellido -->
+                <div class="mb-3">
+
+                    <label for="lastName" class="form-label">
+                        Apellido
+                    </label>
+
+                    <input
+                        type="text"
+                        id="lastName"
+                        name="lastName"
+                        class="form-control"
+                        value="{{profile.lastName}}"
+                        maxlength="80"
+                        required
+                    >
+
+                </div>
+
+                <!-- Teléfono -->
+                <div class="mb-4">
+
+                    <label for="phone" class="form-label">
+                        Teléfono
+                    </label>
+
+                    <input
+                        type="tel"
+                        id="phone"
+                        name="phone"
+                        class="form-control"
+                        value="{{profile.phone}}"
+                        required
+                    >
+
+                </div>
+
+                <!-- Botones -->
+                <div class="d-flex gap-2">
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary"
+                    >
+                        Guardar cambios
+                    </button>
+
+                    <a
+                        href="/client/home"
+                        class="btn btn-outline-secondary"
+                    >
+                        Volver al inicio
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>

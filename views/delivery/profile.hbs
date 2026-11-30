@@ -1,0 +1,38 @@
+<div class="container py-4">
+    <h1 class="mb-4">Mi perfil de delivery</h1>
+
+    <form action="/delivery/profile" method="POST" enctype="multipart/form-data">
+        <div class="mb-3">
+            <label class="form-label">Nombre</label>
+            <input type="text" name="firstName" class="form-control"
+                value="{{profile.firstName}}" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Apellido</label>
+            <input type="text" name="lastName" class="form-control"
+                value="{{profile.lastName}}" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Teléfono</label>
+            <input type="tel" name="phone" class="form-control"
+                value="{{profile.phone}}" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Foto de perfil</label>
+            <input type="file" name="profileImage" class="form-control"
+                accept="image/png,image/jpeg,image/webp">
+        </div>
+
+        <p>
+            Disponibilidad:
+            <strong>{{#if profile.isAvailable}}Disponible{{else}}No disponible{{/if}}</strong>
+        </p>
+
+        <button type="submit" class="btn btn-primary">
+            Guardar cambios
+        </button>
+    </form>
+</div>

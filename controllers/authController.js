@@ -5,10 +5,16 @@ const {
 } = require('../services/registrationService');
 
 const {
+  login: loginService,
   activateAccount: activateAccountService,
   forgotPassword: forgotPasswordService,
   resetPassword: resetPasswordService,
 } = require('../services/authService');
+
+const {
+    createUserSession,
+    destroyUserSession,
+} = require('../services/sessionService');
 
 const { CommerceType } = require('../models');
 
@@ -51,22 +57,63 @@ const activateAccount = async (req, res) => {
 };
 
 const login = async (req, res) => {
-  return res.status(501).render('auth/login', {
-    title: 'Iniciar sesión',
-    error: 'El inicio de sesión está pendiente de integración con el API.',
-  });
+    try {
+        const { userNameOrEmail, password } = req.body;
+
+        if (!userNameOrEmail?.trim() || !password) {
+            return res.status(400).render('auth/login', {
+                title: 'Iniciar sesión',
+                userNameOrEmail,
+                error: 'Introduce tu usuario o correo electrónico y contraseña.',
+            });
+        }
+
+        // Autenticar al usuario mediante el backend.
+        const result = await loginService(
+            userNameOrEmail.trim(),
+            password
+        );
+
+        // Guardar los datos del usuario y el JWT en la sesión.
+        await createUserSession(
+            req,
+            result.user,
+            result.token
+        );
+
+        // Redirigir según el rol.
+        if (result.user.role === 'Client') {
+            return res.redirect('/client/home');
+        }
+
+        return res.redirect('/');
+
+    } catch (error) {
+        console.error('Error al iniciar sesión:', error);
+
+        return res.status(error.status || 500).render('auth/login', {
+            title: 'Iniciar sesión',
+            userNameOrEmail: req.body.userNameOrEmail,
+            error: error.data?.message || 'No fue posible iniciar sesión. Verifica tus credenciales.',
+        });
+    }
 };
 
-const logout = (req, res) => {
-  req.session.destroy((error) => {
-    if (error) {
-      console.error('Error al cerrar sesión:', error);
-      return res.redirect('/');
-    }
+const logout = async (req, res) => {
+    try {
+        await destroyUserSession(req);
 
-    res.clearCookie('connect.sid');
-    return res.redirect('/login');
-  });
+        res.clearCookie('connect.sid');
+
+        return res.redirect('/login');
+    } catch (error) {
+        console.error('Error al cerrar sesión:', error);
+
+        return res.status(500).render('error', {
+            title: 'Error al cerrar sesión',
+            message: 'No fue posible cerrar tu sesión. Inténtalo nuevamente.',
+        });
+    }
 };
 
 const showRegister = async (req, res) => {

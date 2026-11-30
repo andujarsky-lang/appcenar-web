@@ -46,10 +46,10 @@
                                 {{/if}}
                             </p>
 
-                            {{#if commerceType.name}}
-                                <span class="badge bg-light text-dark mb-3">
-                                    {{commerceType.name}}
-                                </span>
+                            {{#if phone}}
+                                <p class="small text-muted mb-2">
+                                    Teléfono: {{phone}}
+                                </p>
                             {{/if}}
 
                             <a
@@ -63,18 +63,18 @@
                                 action="/client/favorites/{{_id}}/remove"
                                 method="POST"
                             >
+                                <input
+                                    type="hidden"
+                                    name="returnTo"
+                                    value="/client/favorites"
+                                >
+
                                 <button
                                     type="submit"
                                     class="btn btn-outline-danger w-100"
                                 >
                                     Quitar de favoritos
                                 </button>
-
-                                <input
-    type="hidden"
-    name="returnTo"
-    value="/client/favorites"
->
                             </form>
 
                         </div>
@@ -90,6 +90,7 @@
 
         <div class="alert alert-info text-center">
             <h5>No tienes comercios favoritos todavía.</h5>
+
             <p class="mb-3">
                 Explora los comercios y guarda los que más te interesen.
             </p>

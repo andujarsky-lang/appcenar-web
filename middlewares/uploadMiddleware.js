@@ -1,4 +1,4 @@
-const multer = require('multer');
+﻿const multer = require('multer');
 
 const storage = multer.memoryStorage();
 
@@ -25,6 +25,7 @@ const upload = multer({
     },
 });
 
+// Recepción de imágenes durante el registro.
 const uploadRegistrationImage = (req, res, next) => {
     const uploadFields = upload.fields([
         { name: 'profileImage', maxCount: 1 },
@@ -45,6 +46,38 @@ const uploadRegistrationImage = (req, res, next) => {
     });
 };
 
+// Recepción de la foto de perfil del cliente.
+const uploadProfileImage = (req, res, next) => {
+    const uploadSingle = upload.single('profileImage');
+
+    uploadSingle(req, res, (error) => {
+        if (error) {
+            console.error('Error al recibir foto de perfil:', error.message);
+
+            req.uploadError = error;
+        }
+
+        next();
+    });
+};
+
+const uploadCommerceLogo = (req, res, next) => {
+    upload.single('logo')(req, res, (error) => {
+        if (error) {
+            console.error('Error al recibir logo:', error.message);
+
+            return res.status(400).render('error', {
+                title: 'Error',
+                message: error.message,
+            });
+        }
+
+        next();
+    });
+};
+
 module.exports = {
     uploadRegistrationImage,
+    uploadProfileImage,
+    uploadCommerceLogo,
 };

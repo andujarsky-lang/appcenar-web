@@ -1,12 +1,15 @@
 const express = require('express');
 const { engine } = require('express-handlebars');
 const session = require('express-session');
+const { runWithRequestContext } = require('./services/requestContext');
 const path = require('path');
 
 const config = require('./config/environment');
 const { connectDatabase } = require('./config/database');
 const authRoutes = require('./routes/authRoutes');
 const clientRoutes = require('./routes/clientRoutes');
+const commerceRoutes = require('./routes/commerceRoutes');
+const deliveryRoutes = require('./routes/deliveryRoutes');
 
 const app = express();
 
@@ -46,7 +49,12 @@ app.use(session({
     }
 }));
 
-// Compartir información de sesión con las vistas
+// Contexto de la petición para acceder al JWT
+app.use((req, res, next) => {
+    runWithRequestContext(req, res, next);
+});
+
+// Compartir información de sesión con las vistas.
 app.use((req, res, next) => {
     const role = req.session.user?.role;
 
@@ -55,6 +63,12 @@ app.use((req, res, next) => {
     res.locals.isDelivery = role === 'Delivery';
     res.locals.isAdmin = role === 'Admin';
     res.locals.isAuthenticated = Boolean(req.session.user);
+
+    res.locals.success = req.session.flashSuccess || null;
+    res.locals.error = req.session.flashError || null;
+
+    delete req.session.flashSuccess;
+    delete req.session.flashError;
 
     next();
 });
@@ -72,6 +86,12 @@ app.use('/', authRoutes);
 
 // Rutas del cliente
 app.use('/client', clientRoutes);
+
+// Rutas del comercio
+app.use('/commerce', commerceRoutes);
+
+// Rutas del delivery
+app.use('/delivery', deliveryRoutes);
 
 // Iniciar servidor
 const PORT = config.port;
