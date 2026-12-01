@@ -7,8 +7,11 @@ const {
 const {
   activateAccount: activateAccountService,
   forgotPassword: forgotPasswordService,
+  login: loginService,
   resetPassword: resetPasswordService,
 } = require('../services/authService');
+const { createUserSession } = require('../services/sessionService');
+const { homeForRole } = require('../utils/roleHome');
 
 const { CommerceType } = require('../models');
 
@@ -51,10 +54,28 @@ const activateAccount = async (req, res) => {
 };
 
 const login = async (req, res) => {
-  return res.status(501).render('auth/login', {
-    title: 'Iniciar sesión',
-    error: 'El inicio de sesión está pendiente de integración con el API.',
-  });
+  try {
+    const userNameOrEmail = req.body.userNameOrEmail.trim();
+    const result = await loginService(
+      userNameOrEmail,
+      req.body.password,
+    );
+
+    await createUserSession(req, result.user, result.token);
+
+    return res.redirect(homeForRole(result.user.role));
+  } catch (error) {
+    console.error('Error al iniciar sesión:', error);
+
+    return res.status(error.status || 500).render('auth/login', {
+      title: 'Iniciar sesión',
+      error:
+        error.data?.message ||
+        error.message ||
+        'No fue posible iniciar sesión.',
+      userNameOrEmail: req.body.userNameOrEmail,
+    });
+  }
 };
 
 const logout = (req, res) => {

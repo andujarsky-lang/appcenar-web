@@ -1,8 +1,12 @@
 const express = require('express');
+const { body } = require('express-validator');
 const router = express.Router();
 
 const { uploadRegistrationImage } = require('../middlewares/uploadMiddleware');
 const { requireGuest } = require('../middlewares/authMiddleware');
+const {
+    validateLogin,
+} = require('../middlewares/validationMiddleware');
 
 const {
     showLogin,
@@ -18,7 +22,21 @@ const {
 } = require('../controllers/authController');
 
 router.get('/login', requireGuest, showLogin);
-router.post('/login', requireGuest, login);
+router.post(
+    '/login',
+    requireGuest,
+    [
+        body('userNameOrEmail')
+            .trim()
+            .notEmpty()
+            .withMessage('Introduce tu usuario o correo electrónico.'),
+        body('password')
+            .notEmpty()
+            .withMessage('Introduce tu contraseña.'),
+    ],
+    validateLogin,
+    login
+);
 
 router.post('/logout', logout);
 

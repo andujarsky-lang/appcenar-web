@@ -19,12 +19,13 @@
 
           <form action="/login" method="POST">
             <div class="mb-3">
-              <label for="userName" class="form-label">Usuario</label>
+              <label for="userNameOrEmail" class="form-label">Usuario o correo</label>
               <input
                 type="text"
                 class="form-control"
-                id="userName"
-                name="userName"
+                id="userNameOrEmail"
+                name="userNameOrEmail"
+                value="{{userNameOrEmail}}"
                 required
                 autocomplete="username"
               >
