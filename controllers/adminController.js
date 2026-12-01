@@ -1,5 +1,7 @@
+const bcrypt = require('bcryptjs');
 const {
     Commerce,
+    Configuration,
     Order,
     Product,
     Role,
@@ -42,6 +44,263 @@ const renderFailure = (res, error, message) => {
         title: 'Error',
         message,
     });
+};
+
+const adminFormData = (user = {}) => ({
+    firstName: user.firstName || '',
+    lastName: user.lastName || '',
+    userName: user.userName || '',
+    email: user.email || '',
+    phone: user.phone || '',
+});
+
+const showConfiguration = async (req, res) => {
+    try {
+        const configuration = await Configuration.findOne({
+            key: 'ITBIS',
+        }).lean();
+
+        if (!configuration) {
+            return res.status(404).render('error', {
+                title: 'Configuración no encontrada',
+                message: 'La configuración ITBIS no está inicializada.',
+            });
+        }
+
+        return res.render('admin/configuration', {
+            title: 'Configuración',
+            itbis: configuration.value,
+            description: configuration.description,
+            message: req.query.message,
+        });
+    } catch (error) {
+        return renderFailure(
+            res,
+            error,
+            'No fue posible cargar la configuración.',
+        );
+    }
+};
+
+const updateItbis = async (req, res) => {
+    try {
+        const value = Number(req.body.value);
+        const configuration = await Configuration.findOne({
+            key: 'ITBIS',
+        });
+
+        if (!configuration) {
+            return res.status(404).render('error', {
+                title: 'Configuración no encontrada',
+                message: 'La configuración ITBIS no está inicializada.',
+            });
+        }
+
+        configuration.value = value;
+        await configuration.save();
+
+        return res.redirect(
+            `/admin/configuration?message=${encodeURIComponent(
+                `El ITBIS fue actualizado a ${value}%. Los pedidos nuevos usarán este valor.`,
+            )}`,
+        );
+    } catch (error) {
+        return renderFailure(
+            res,
+            error,
+            'No fue posible actualizar el ITBIS.',
+        );
+    }
+};
+
+const showCreateAdmin = (req, res) =>
+    res.render('admin/admin-form', {
+        title: 'Crear administrador',
+        pageTitle: 'Crear administrador',
+        formAction: '/admin/users/admins',
+        submitLabel: 'Crear administrador',
+        isCreate: true,
+        admin: adminFormData(),
+    });
+
+const showEditAdmin = async (req, res) => {
+    try {
+        const adminRole = await roleId(USER_ROLES.ADMIN);
+        const admin = await User.findOne({
+            _id: req.params.id,
+            role: adminRole,
+        }).lean();
+
+        if (!admin) {
+            return res.status(404).render('error', {
+                title: 'Administrador no encontrado',
+                message: 'El administrador solicitado no existe.',
+            });
+        }
+
+        if (
+            admin.isDefaultAdmin ||
+            admin._id.toString() === String(req.session.user.id)
+        ) {
+            return res.status(403).render('error', {
+                title: 'Acción no permitida',
+                message: admin.isDefaultAdmin
+                    ? 'El administrador por defecto no puede modificarse.'
+                    : 'No puedes editar tu propia cuenta.',
+            });
+        }
+
+        return res.render('admin/admin-form', {
+            title: 'Editar administrador',
+            pageTitle: 'Editar administrador',
+            formAction: `/admin/users/admins/${admin._id}`,
+            submitLabel: 'Guardar cambios',
+            admin: adminFormData(admin),
+        });
+    } catch (error) {
+        return renderFailure(
+            res,
+            error,
+            'No fue posible cargar el administrador.',
+        );
+    }
+};
+
+const duplicateAdmin = async ({ userName, email, excludeId }) => {
+    const filter = {
+        $or: [{ userName }, { email }],
+    };
+
+    if (excludeId) {
+        filter._id = { $ne: excludeId };
+    }
+
+    const duplicate = await User.findOne(filter)
+        .select('userName email')
+        .lean();
+
+    if (!duplicate) {
+        return null;
+    }
+
+    return duplicate.userName === userName
+        ? 'El nombre de usuario ya está registrado.'
+        : 'El correo electrónico ya está registrado.';
+};
+
+const createAdmin = async (req, res) => {
+    try {
+        const fields = {
+            firstName: req.body.firstName.trim(),
+            lastName: req.body.lastName.trim(),
+            userName: req.body.userName.trim().toLowerCase(),
+            email: req.body.email.trim().toLowerCase(),
+            phone: req.body.phone.trim(),
+        };
+        const duplicateMessage = await duplicateAdmin(fields);
+
+        if (duplicateMessage) {
+            return res.status(409).render('admin/admin-form', {
+                title: 'Crear administrador',
+                pageTitle: 'Crear administrador',
+                formAction: '/admin/users/admins',
+                submitLabel: 'Crear administrador',
+                isCreate: true,
+                admin: fields,
+                error: duplicateMessage,
+            });
+        }
+
+        const role = await roleId(USER_ROLES.ADMIN);
+        await User.create({
+            ...fields,
+            passwordHash: await bcrypt.hash(req.body.password, 12),
+            role,
+            isActive: true,
+        });
+
+        return res.redirect(
+            `/admin/users/admins?message=${encodeURIComponent(
+                `El administrador ${fields.userName} fue creado.`,
+            )}`,
+        );
+    } catch (error) {
+        return renderFailure(
+            res,
+            error,
+            'No fue posible crear el administrador.',
+        );
+    }
+};
+
+const updateAdmin = async (req, res) => {
+    try {
+        const adminRole = await roleId(USER_ROLES.ADMIN);
+        const admin = await User.findOne({
+            _id: req.params.id,
+            role: adminRole,
+        });
+
+        if (!admin) {
+            return res.status(404).render('error', {
+                title: 'Administrador no encontrado',
+                message: 'El administrador solicitado no existe.',
+            });
+        }
+
+        if (
+            admin.isDefaultAdmin ||
+            admin._id.toString() === String(req.session.user.id)
+        ) {
+            return res.status(403).render('error', {
+                title: 'Acción no permitida',
+                message: admin.isDefaultAdmin
+                    ? 'El administrador por defecto no puede modificarse.'
+                    : 'No puedes editar tu propia cuenta.',
+            });
+        }
+
+        const fields = {
+            firstName: req.body.firstName.trim(),
+            lastName: req.body.lastName.trim(),
+            userName: req.body.userName.trim().toLowerCase(),
+            email: req.body.email.trim().toLowerCase(),
+            phone: req.body.phone.trim(),
+        };
+        const duplicateMessage = await duplicateAdmin({
+            ...fields,
+            excludeId: admin._id,
+        });
+
+        if (duplicateMessage) {
+            return res.status(409).render('admin/admin-form', {
+                title: 'Editar administrador',
+                pageTitle: 'Editar administrador',
+                formAction: `/admin/users/admins/${admin._id}`,
+                submitLabel: 'Guardar cambios',
+                admin: fields,
+                error: duplicateMessage,
+            });
+        }
+
+        Object.assign(admin, fields);
+        if (req.body.password) {
+            admin.passwordHash = await bcrypt.hash(req.body.password, 12);
+        }
+        await admin.save();
+
+        return res.redirect(
+            `/admin/users/admins?message=${encodeURIComponent(
+                `El administrador ${admin.userName} fue actualizado.`,
+            )}`,
+        );
+    } catch (error) {
+        return renderFailure(
+            res,
+            error,
+            'No fue posible actualizar el administrador.',
+        );
+    }
 };
 
 const showDashboard = async (req, res) => {
@@ -224,6 +483,7 @@ const showUsers = (roleName, pageTitle, baseUrl) => async (req, res) => {
             title: pageTitle,
             pageTitle,
             roleName,
+            isAdminList: roleName === USER_ROLES.ADMIN,
             isCommerceList: roleName === USER_ROLES.COMMERCE,
             showOrderCount: roleName !== USER_ROLES.ADMIN,
             orderCountLabel:
@@ -320,6 +580,7 @@ const updateUserStatus = async (req, res) => {
 };
 
 module.exports = {
+    createAdmin,
     showAdmins: showUsers(
         USER_ROLES.ADMIN,
         'Administradores',
@@ -336,10 +597,15 @@ module.exports = {
         '/admin/users/commerces',
     ),
     showDashboard,
+    showConfiguration,
+    showCreateAdmin,
     showDeliveries: showUsers(
         USER_ROLES.DELIVERY,
         'Repartidores',
         '/admin/users/deliveries',
     ),
+    showEditAdmin,
+    updateAdmin,
+    updateItbis,
     updateUserStatus,
 };

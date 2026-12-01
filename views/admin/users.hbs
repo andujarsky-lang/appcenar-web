@@ -7,9 +7,16 @@
                 Consulta usuarios y controla quién puede acceder al sistema.
             </p>
         </div>
-        <span class="badge text-bg-light border fs-6">
-            {{pagination.totalItems}} registros
-        </span>
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge text-bg-light border fs-6">
+                {{pagination.totalItems}} registros
+            </span>
+            {{#if isAdminList}}
+                <a class="btn btn-primary" href="/admin/users/admins/new">
+                    Crear administrador
+                </a>
+            {{/if}}
+        </div>
     </div>
 
     {{#if message}}
@@ -120,6 +127,13 @@
                                         Protegido
                                     </button>
                                 {{else}}
+                                    {{#if ../isAdminList}}
+                                        <a
+                                            class="btn btn-sm btn-outline-primary"
+                                            href="/admin/users/admins/{{id}}/edit">
+                                            Editar
+                                        </a>
+                                    {{/if}}
                                     <form
                                         action="/admin/users/{{id}}/status"
                                         method="POST"
