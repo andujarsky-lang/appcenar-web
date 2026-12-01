@@ -17,38 +17,38 @@
             </div>
           {{/if}}
 
-<form action="/login" method="POST">
-    <div class="mb-3">
-        <label for="userNameOrEmail" class="form-label">
-            Usuario o correo electrónico
-        </label>
-        <input
-            type="text"
-            class="form-control"
-            id="userNameOrEmail"
-            name="userNameOrEmail"
-            value="{{userNameOrEmail}}"
-            required
-            autocomplete="username"
-        >
-    </div>
+          <form action="/login" method="POST">
+            <div class="mb-3">
+              <label for="userNameOrEmail" class="form-label">
+                Usuario o correo electrónico
+              </label>
+              <input
+                type="text"
+                class="form-control"
+                id="userNameOrEmail"
+                name="userNameOrEmail"
+                value="{{userNameOrEmail}}"
+                required
+                autocomplete="username"
+              >
+            </div>
 
-    <div class="mb-3">
-        <label for="password" class="form-label">Contraseña</label>
-        <input
-            type="password"
-            class="form-control"
-            id="password"
-            name="password"
-            required
-            autocomplete="current-password"
-        >
-    </div>
+            <div class="mb-3">
+              <label for="password" class="form-label">Contraseña</label>
+              <input
+                type="password"
+                class="form-control"
+                id="password"
+                name="password"
+                required
+                autocomplete="current-password"
+              >
+            </div>
 
-    <button type="submit" class="btn btn-primary w-100">
-        Iniciar sesión
-    </button>
-</form>
+            <button type="submit" class="btn btn-primary w-100">
+              Iniciar sesión
+            </button>
+          </form>
 
           <div class="text-center mt-3">
             <a href="/forgot-password">¿Olvidaste tu contraseña?</a>

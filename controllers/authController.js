@@ -5,11 +5,12 @@ const {
 } = require('../services/registrationService');
 
 const {
-  login: loginService,
   activateAccount: activateAccountService,
   forgotPassword: forgotPasswordService,
+  login: loginService,
   resetPassword: resetPasswordService,
 } = require('../services/authService');
+const { homeForRole } = require('../utils/roleHome');
 
 const {
     createUserSession,
@@ -57,46 +58,28 @@ const activateAccount = async (req, res) => {
 };
 
 const login = async (req, res) => {
-    try {
-        const { userNameOrEmail, password } = req.body;
+  try {
+    const userNameOrEmail = req.body.userNameOrEmail.trim();
+    const result = await loginService(
+      userNameOrEmail,
+      req.body.password,
+    );
 
-        if (!userNameOrEmail?.trim() || !password) {
-            return res.status(400).render('auth/login', {
-                title: 'Iniciar sesión',
-                userNameOrEmail,
-                error: 'Introduce tu usuario o correo electrónico y contraseña.',
-            });
-        }
+    await createUserSession(req, result.user, result.token);
 
-        // Autenticar al usuario mediante el backend.
-        const result = await loginService(
-            userNameOrEmail.trim(),
-            password
-        );
+    return res.redirect(homeForRole(result.user.role));
+  } catch (error) {
+    console.error('Error al iniciar sesión:', error);
 
-        // Guardar los datos del usuario y el JWT en la sesión.
-        await createUserSession(
-            req,
-            result.user,
-            result.token
-        );
-
-        // Redirigir según el rol.
-        if (result.user.role === 'Client') {
-            return res.redirect('/client/home');
-        }
-
-        return res.redirect('/');
-
-    } catch (error) {
-        console.error('Error al iniciar sesión:', error);
-
-        return res.status(error.status || 500).render('auth/login', {
-            title: 'Iniciar sesión',
-            userNameOrEmail: req.body.userNameOrEmail,
-            error: error.data?.message || 'No fue posible iniciar sesión. Verifica tus credenciales.',
-        });
-    }
+    return res.status(error.status || 500).render('auth/login', {
+      title: 'Iniciar sesión',
+      error:
+        error.data?.message ||
+        error.message ||
+        'No fue posible iniciar sesión.',
+      userNameOrEmail: req.body.userNameOrEmail,
+    });
+  }
 };
 
 const logout = async (req, res) => {
