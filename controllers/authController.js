@@ -144,127 +144,164 @@ const showRegister = async (req, res) => {
 };
 
 const register = async (req, res) => {
-  try {
-    const {
-      firstName,
-      lastName,
-      userName,
-      email,
-      password,
-      confirmPassword,
-      phone,
-      roleName,
-      commerceTypeId,
-      name,
-      description,
-      openingTime,
-      closingTime,
-    } = req.body;
+    try {
+        const {
+            firstName,
+            lastName,
+            userName,
+            email,
+            password,
+            confirmPassword,
+            phone,
+            roleName,
+            commerceTypeId,
+            name,
+            description,
+            openingTime,
+            closingTime,
+        } = req.body;
 
-    if (!userName || !email || !password || !confirmPassword || !phone || !roleName) {
-      return res.status(400).render('auth/register', {
-        title: 'Crear cuenta',
-        error: 'Completa todos los campos obligatorios.',
-        commerceTypes: [],
-      });
-    }
+        // Validaciones generales del formulario.
+        if (!userName || !email || !password || !confirmPassword || !phone || !roleName) {
+            return await renderRegistrationError(
+                req,
+                res,
+                400,
+                'Completa todos los campos obligatorios.'
+            );
+        }
 
-    if (password !== confirmPassword) {
-      return res.status(400).render('auth/register', {
-        title: 'Crear cuenta',
-        error: 'Las contraseñas no coinciden.',
-        commerceTypes: [],
-      });
-    }
+        if (password !== confirmPassword) {
+            return await renderRegistrationError(
+                req,
+                res,
+                400,
+                'Las contraseñas no coinciden.'
+            );
+        }
 
-    if (password.length < 8) {
-      return res.status(400).render('auth/register', {
-        title: 'Crear cuenta',
-        error: 'La contraseña debe tener al menos 8 caracteres.',
-        commerceTypes: [],
-      });
-    }
+        if (password.length < 8) {
+            return await renderRegistrationError(
+                req,
+                res,
+                400,
+                'La contraseña debe tener al menos 8 caracteres.'
+            );
+        }
 
-    const fields = {
-      userName: userName.trim().toLowerCase(),
-      email: email.trim().toLowerCase(),
-      password,
-      confirmPassword,
-      phone: phone.trim(),
-    };
+        const fields = {
+            userName: userName.trim().toLowerCase(),
+            email: email.trim().toLowerCase(),
+            password,
+            confirmPassword,
+            phone: phone.trim(),
+        };
 
-    let result;
+        let result;
 
-    if (roleName === 'Client' || roleName === 'Delivery') {
-      if (!firstName || !lastName) {
-        return res.status(400).render('auth/register', {
-          title: 'Crear cuenta',
-          error: 'Completa tu nombre y apellido.',
-          commerceTypes: [],
+        // Registro de Cliente o Delivery.
+        if (roleName === 'Client' || roleName === 'Delivery') {
+            if (!firstName || !lastName) {
+                return await renderRegistrationError(
+                    req,
+                    res,
+                    400,
+                    'Completa tu nombre y apellido.'
+                );
+            }
+
+            const profileImage = req.files?.profileImage?.[0];
+
+            if (!profileImage) {
+                return await renderRegistrationError(
+                    req,
+                    res,
+                    400,
+                    'Debes seleccionar una foto de perfil.'
+                );
+            }
+
+            fields.firstName = firstName.trim();
+            fields.lastName = lastName.trim();
+
+            result = roleName === 'Client'
+                ? await registerClient(fields, profileImage)
+                : await registerDelivery(fields, profileImage);
+
+        // Registro de Comercio.
+        } else if (roleName === 'Commerce') {
+            const logo = req.files?.logo?.[0];
+
+            if (!name || !commerceTypeId || !openingTime || !closingTime || !logo) {
+                return await renderRegistrationError(
+                    req,
+                    res,
+                    400,
+                    'Completa los datos obligatorios del comercio y selecciona su logo.'
+                );
+            }
+
+            fields.name = name.trim();
+            fields.description = description?.trim() || '';
+            fields.commerceTypeId = commerceTypeId;
+            fields.openingTime = openingTime;
+            fields.closingTime = closingTime;
+
+            result = await registerCommerce(fields, logo);
+
+        } else {
+            return await renderRegistrationError(
+                req,
+                res,
+                400,
+                'El tipo de cuenta seleccionado no es válido.'
+            );
+        }
+
+        return res.status(201).render('auth/login', {
+            title: 'Iniciar sesión',
+            success: result.message || 'Registro completado. Revisa tu correo para activar tu cuenta.',
         });
-      }
 
-      const profileImage = req.files?.profileImage?.[0];
+    } catch (error) {
+        console.error('Error al registrar usuario:', error);
 
-      if (!profileImage) {
-        return res.status(400).render('auth/register', {
-          title: 'Crear cuenta',
-          error: 'Debes seleccionar una foto de perfil.',
-          commerceTypes: [],
-        });
-      }
+        const validationErrors = Array.isArray(error.data?.errors)
+            ? error.data.errors
+            : [];
 
-      fields.firstName = firstName.trim();
-      fields.lastName = lastName.trim();
+        // Si la API devolvió errores de validación, se muestran individualmente.
+        if (validationErrors.length > 0) {
+            return await renderRegistrationError(
+                req,
+                res,
+                error.status || 400,
+                'Revisa los siguientes campos:',
+                validationErrors
+            );
+        }
 
-      result = roleName === 'Client'
-        ? await registerClient(fields, profileImage)
-        : await registerDelivery(fields, profileImage);
+        // No mostrar al usuario detalles internos de conexión o del servidor.
+        const status = error.status && error.status >= 400 && error.status < 600
+            ? error.status
+            : 500;
 
-    } else if (roleName === 'Commerce') {
-      const logo = req.files?.logo?.[0];
+        let message = error.data?.message || error.message;
 
-      if (!name || !commerceTypeId || !openingTime || !closingTime || !logo) {
-        return res.status(400).render('auth/register', {
-          title: 'Crear cuenta',
-          error: 'Completa los datos obligatorios del comercio y selecciona su logo.',
-          commerceTypes: [],
-        });
-      }
+        if (status >= 500) {
+            message = 'Ocurrió un problema en el servidor al procesar tu registro. Inténtalo nuevamente.';
+        } else {
+            message = translateRegistrationError(message)
+                || 'No se pudo completar el registro. Revisa los datos e inténtalo nuevamente.';
+        }
 
-      fields.name = name.trim();
-      fields.description = description?.trim() || '';
-      fields.commerceTypeId = commerceTypeId;
-      fields.openingTime = openingTime;
-      fields.closingTime = closingTime;
-
-      result = await registerCommerce(fields, logo);
-
-    } else {
-      return res.status(400).render('auth/register', {
-        title: 'Crear cuenta',
-        error: 'El tipo de cuenta seleccionado no es válido.',
-        commerceTypes: [],
-      });
+        return await renderRegistrationError(
+            req,
+            res,
+            status,
+            message
+        );
     }
-
-    return res.status(201).render('auth/login', {
-      title: 'Iniciar sesión',
-      success: result.message || 'Registro completado. Revisa tu correo para activar tu cuenta.',
-    });
-
-  } catch (error) {
-    console.error('Error al registrar usuario:', error);
-
-    const status = error.status || 500;
-    const message = error.data?.message || error.message || 'No se pudo completar el registro.';
-
-    return res.status(status).render('auth/register', {
-      title: 'Crear cuenta',
-      error: message,
-      commerceTypes: [],
-    });
-  }
 };
 
 const showForgotPassword = (req, res) => {
@@ -292,7 +329,7 @@ const forgotPassword = async (req, res) => {
 
         return res.render('auth/forgotPassword', {
             title: 'Recuperar contraseña',
-            success: 'Si la cuenta existe, recibirás instrucciones para recuperar tu contraseña.',
+            success: 'Si la cuenta existe, recibirás instrucciones para recuperar tu cuenta.',
         });
 
     } catch (error) {
@@ -380,6 +417,121 @@ const resetPassword = async (req, res) => {
             error: error.data?.message || 'No fue posible restablecer la contraseña.',
         });
     }
+};
+
+// Recuperar los tipos de comercio activos para volver a mostrar el formulario.
+const getActiveCommerceTypes = async () => {
+    return CommerceType.find({ isActive: true })
+        .sort({ name: 1 })
+        .lean();
+};
+
+// Convertir mensajes conocidos de la API a mensajes comprensibles en español.
+const translateRegistrationError = (message = '') => {
+    const translations = {
+        'The submitted data is invalid.':
+            'Los datos enviados no son válidos. Revisa los campos indicados.',
+        'Email is already registered.':
+            'Este correo electrónico ya está registrado.',
+        'User name is already in use.':
+            'Este nombre de usuario ya está en uso.',
+        'Passwords do not match.':
+            'Las contraseñas no coinciden.',
+        'Password is required.':
+            'Debes introducir una contraseña.',
+        'Password confirmation is required.':
+            'Debes confirmar tu contraseña.',
+        'Password must contain at least 8 characters, including uppercase, lowercase, number, and symbol.':
+            'La contraseña debe tener al menos 8 caracteres e incluir mayúsculas, minúsculas, números y símbolos.',
+        'Email is invalid.':
+            'El correo electrónico no tiene un formato válido.',
+        'Phone contains invalid characters.':
+            'El teléfono contiene caracteres no permitidos.',
+        'Phone is required.':
+            'Debes introducir un número de teléfono.',
+        'Profile image is required.':
+            'Debes seleccionar una foto de perfil.',
+        'Logo is required.':
+            'Debes seleccionar el logo del comercio.',
+        'Commerce type is invalid.':
+            'El tipo de comercio seleccionado no es válido.',
+        'Commerce type is required.':
+            'Debes seleccionar un tipo de comercio.',
+        'Name is required.':
+            'Debes introducir el nombre.',
+        'First name is required.':
+            'Debes introducir tu nombre.',
+        'Last name is required.':
+            'Debes introducir tu apellido.',
+        'Opening time is required.':
+            'Debes indicar la hora de apertura.',
+        'Closing time is required.':
+            'Debes indicar la hora de cierre.',
+    };
+
+    if (!message) {
+        return 'No se pudo completar el registro. Revisa los datos e inténtalo nuevamente.';
+    }
+
+    return translations[message] || message;
+};
+
+// Conservar los datos no sensibles que el usuario ya había escrito.
+// Las contraseñas y los archivos nunca se vuelven a cargar en el formulario.
+const getRegistrationFormData = (body = {}) => ({
+    roleName: body.roleName || '',
+    firstName: body.firstName || '',
+    lastName: body.lastName || '',
+    userName: body.userName || '',
+    email: body.email || '',
+    phone: body.phone || '',
+    name: body.name || '',
+    description: body.description || '',
+    commerceTypeId: body.commerceTypeId || '',
+    openingTime: body.openingTime || '',
+    closingTime: body.closingTime || '',
+});
+
+// Volver a mostrar el formulario con sus tipos de comercio y los errores.
+const renderRegistrationError = async (
+    req,
+    res,
+    status,
+    message,
+    validationErrors = []
+) => {
+    let commerceTypes = [];
+
+    try {
+        commerceTypes = await getActiveCommerceTypes();
+    } catch (error) {
+        console.error('Error al recuperar tipos de comercio:', error);
+    }
+
+    const safeValidationErrors = Array.isArray(validationErrors)
+        ? validationErrors
+        : [];
+
+    const errors = safeValidationErrors.map((item) => ({
+        field: item.field || item.path || '',
+        message: translateRegistrationError(item.message || item.msg || ''),
+    }));
+
+    const formData = getRegistrationFormData(req.body);
+
+    return res.status(status).render('auth/register', {
+        title: 'Crear cuenta',
+        error: translateRegistrationError(message),
+        errors,
+        formData,
+        isClientRole: formData.roleName === 'Client',
+        isDeliveryRole: formData.roleName === 'Delivery',
+        isCommerceRole: formData.roleName === 'Commerce',
+        commerceTypes: commerceTypes.map((type) => ({
+            ...type,
+            selected: String(type._id) === String(formData.commerceTypeId),
+        })),
+    });
 };
 
 module.exports = {
