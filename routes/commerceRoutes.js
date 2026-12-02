@@ -14,8 +14,21 @@ const {
     deleteCategory,
 } = require('../controllers/commerceCategoryController');
 
+const {
+    showProducts,
+    showCreateProduct,
+    createProduct,
+    showEditProduct,
+    updateProduct,
+    deleteProduct,
+} = require('../controllers/commerceProductController');
+
 const { requireRole } = require('../middlewares/authMiddleware');
-const { uploadCommerceLogo } = require('../middlewares/uploadMiddleware');
+
+const {
+    uploadCommerceLogo,
+    uploadProductImage,
+} = require('../middlewares/uploadMiddleware');
 
 router.use(requireRole('Commerce'));
 
@@ -30,5 +43,13 @@ router.post('/categories', createCategory);
 router.get('/categories/:id/edit', showEditCategory);
 router.post('/categories/:id', updateCategory);
 router.post('/categories/:id/delete', deleteCategory);
+
+// Mantenimiento de productos.
+router.get('/products', showProducts);
+router.get('/products/new', showCreateProduct);
+router.post('/products', uploadProductImage, createProduct);
+router.get('/products/:id/edit', showEditProduct);
+router.post('/products/:id', uploadProductImage, updateProduct);
+router.post('/products/:id/delete', deleteProduct);
 
 module.exports = router;
