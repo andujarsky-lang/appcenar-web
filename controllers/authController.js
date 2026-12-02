@@ -81,12 +81,29 @@ const login = async (req, res) => {
             result.token
         );
 
-        // Redirigir según el rol.
-        if (result.user.role === 'Client') {
-            return res.redirect('/client/home');
-        }
+        // Redirigir según el rol del usuario.
+        switch (result.user.role) {
+            case 'Client':
+                return res.redirect('/client/home');
 
-        return res.redirect('/');
+            case 'Commerce':
+                return res.redirect('/commerce/products');
+
+            case 'Delivery':
+                return res.redirect('/delivery/profile');
+
+            case 'Admin':
+                return res.redirect('/');
+
+            default:
+                await destroyUserSession(req);
+                res.clearCookie('connect.sid');
+
+                return res.status(403).render('error', {
+                    title: 'Acceso denegado',
+                    message: 'Tu cuenta no tiene un rol válido para acceder a la aplicación.',
+                });
+        }
 
     } catch (error) {
         console.error('Error al iniciar sesión:', error);
