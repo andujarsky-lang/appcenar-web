@@ -1,18 +1,13 @@
 const { get, patch } = require('./apiService');
 
-/**
- * Obtiene el perfil del usuario autenticado.
- */
 const getAccountProfile = async () => {
-    return get('/account/me');
+    const response = await get('/account/me');
+    return response.data;
 };
 
-/**
- * Actualiza el perfil del usuario autenticado.
- * Utiliza FormData para permitir el envío de imágenes.
- */
 const updateAccountProfile = async (formData) => {
-    return patch('/account/me', formData);
+    const response = await patch('/account/me', formData);
+    return response.data;
 };
 
 module.exports = {

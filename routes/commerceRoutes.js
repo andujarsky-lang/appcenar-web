@@ -1,4 +1,4 @@
-const router = require('express').Router();
+﻿const router = require('express').Router();
 
 const {
     showCommerceProfile,
@@ -23,6 +23,12 @@ const {
     deleteProduct,
 } = require('../controllers/commerceProductController');
 
+const {
+    showCommerceDashboard,
+    showCommerceOrderDetail,
+    assignCommerceDelivery,
+} = require('../controllers/commerceOrderController');
+
 const { requireRole } = require('../middlewares/authMiddleware');
 
 const {
@@ -30,7 +36,16 @@ const {
     uploadProductImage,
 } = require('../middlewares/uploadMiddleware');
 
+// Todas las rutas requieren un usuario con rol Commerce.
 router.use(requireRole('Commerce'));
+
+// Inicio del comercio: listado de pedidos.
+router.get('/home', showCommerceDashboard);
+router.get('/', (req, res) => res.redirect('/commerce/home'));
+
+// Pedidos: detalle y asignación de repartidor.
+router.get('/orders/:id', showCommerceOrderDetail);
+router.post('/orders/:id/assign-delivery', assignCommerceDelivery);
 
 // Perfil del comercio.
 router.get('/profile', showCommerceProfile);

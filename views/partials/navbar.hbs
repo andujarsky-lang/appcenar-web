@@ -1,7 +1,15 @@
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
     <div class="container">
 
-        <a class="navbar-brand" href="/">AppCenar</a>
+        {{#if isDelivery}}
+    <a class="navbar-brand" href="/delivery/home">AppCenar</a>
+{{else if isCommerce}}
+    <a class="navbar-brand" href="/commerce/home">AppCenar</a>
+{{else if isClient}}
+    <a class="navbar-brand" href="/client/home">AppCenar</a>
+{{else}}
+    <a class="navbar-brand" href="/">AppCenar</a>
+{{/if}}
 
         <button
             class="navbar-toggler"
@@ -14,29 +22,39 @@
         <div class="collapse navbar-collapse" id="navbarMenu">
 
             {{#if isClient}}
-                <ul class="navbar-nav ms-auto">
-                    <li class="nav-item">
-                        <a class="nav-link" href="/">Inicio</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#">Comercios</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#">Mis pedidos</a>
-                    </li>
-                    <li class="nav-item">
-                        <form action="/logout" method="POST">
-                            <button class="nav-link btn btn-link" type="submit">Cerrar sesión</button>
-                        </form>
-                    </li>
-                </ul>
-            {{/if}}
+    <ul class="navbar-nav ms-auto">
+        <li class="nav-item">
+            <a class="nav-link" href="/client/home">Inicio</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="/client/home">Comercios</a>
+        </li>
+        <li class="nav-item">
+    <a class="nav-link" href="/client/cart">
+        Mi carrito
+        <span class="badge bg-primary rounded-pill">
+            {{cartCount}}
+        </span>
+    </a>
+</li>
+        <li class="nav-item">
+            <a class="nav-link" href="/client/orders">Mis pedidos</a>
+        </li>
+        <li class="nav-item">
+            <form action="/logout" method="POST">
+                <button class="nav-link btn btn-link" type="submit">
+                    Cerrar sesión
+                </button>
+            </form>
+        </li>
+    </ul>
+{{/if}}
 
             {{#if isCommerce}}
-                <ul class="navbar-nav ms-auto">
-                    <li class="nav-item">
-                        <a class="nav-link" href="/">Inicio</a>
-                    </li>
+    <ul class="navbar-nav ms-auto">
+        <li class="nav-item">
+            <a class="nav-link" href="/commerce/home">Inicio</a>
+        </li>
                     <li class="nav-item">
                         <a class="nav-link" href="/commerce/categories">Categorías</a>
                     </li>
@@ -55,23 +73,28 @@
             {{/if}}
 
             {{#if isDelivery}}
-                <ul class="navbar-nav ms-auto">
-                    <li class="nav-item">
-                        <a class="nav-link" href="/">Inicio</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#">Mis entregas</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/delivery/profile">Mi perfil</a>
-                    </li>
-                    <li class="nav-item">
-                        <form action="/logout" method="POST">
-                            <button class="nav-link btn btn-link" type="submit">Cerrar sesión</button>
-                        </form>
-                    </li>
-                </ul>
-            {{/if}}
+    <ul class="navbar-nav ms-auto">
+        <li class="nav-item">
+            <a class="nav-link" href="/delivery/home">Inicio</a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link" href="/delivery/orders">Mis entregas</a>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link" href="/delivery/profile">Mi perfil</a>
+        </li>
+
+        <li class="nav-item">
+            <form action="/logout" method="POST">
+                <button class="nav-link btn btn-link" type="submit">
+                    Cerrar sesión
+                </button>
+            </form>
+        </li>
+    </ul>
+{{/if}}
 
             {{#if isAdmin}}
                 <ul class="navbar-nav ms-auto">

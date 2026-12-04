@@ -1,5 +1,19 @@
 const mongoose = require('mongoose');
 
+const config = require('../config/environment');
+
+const apiOrigin = new URL(config.apiBaseUrl).origin;
+
+const buildImageUrl = (image) => {
+    if (!image) return null;
+
+    if (/^https?:\/\//i.test(image)) {
+        return image;
+    }
+
+    return `${apiOrigin}${image.startsWith('/') ? '' : '/'}${image}`;
+};
+
 const {
     Product,
     Commerce,
@@ -81,10 +95,11 @@ const showCart = (req, res) => {
         };
 
         // Calcular el importe de cada producto.
-        const items = cart.items.map((item) => ({
-            ...item,
-            lineTotal: (item.price * item.quantity).toFixed(2),
-        }));
+       const items = cart.items.map((item) => ({
+    ...item,
+    imageUrl: buildImageUrl(item.image),
+    lineTotal: (item.price * item.quantity).toFixed(2),
+}));
 
         // Calcular el subtotal.
         const subtotal = cart.items.reduce(
@@ -205,9 +220,13 @@ const addToCart = async (req, res) => {
             });
         }
 
-        return res.redirect(
-            `/client/commerces/${commerceId}/products`
-        );
+        req.session.flashSuccess = existingItem
+    ? `Se actualizó la cantidad de ${product.name} en tu carrito.`
+    : `${product.name} se agregó al carrito correctamente.`;
+
+return res.redirect(
+    `/client/commerces/${commerceId}/products`
+);
 
     } catch (error) {
         console.error('Error al agregar al carrito:', error);

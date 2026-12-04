@@ -57,9 +57,9 @@ const activateAccount = async (req, res) => {
 };
 
 const login = async (req, res) => {
-    try {
-        const { userNameOrEmail, password } = req.body;
+    const { userNameOrEmail, password } = req.body;
 
+    try {
         if (!userNameOrEmail?.trim() || !password) {
             return res.status(400).render('auth/login', {
                 title: 'Iniciar sesión',
@@ -68,29 +68,26 @@ const login = async (req, res) => {
             });
         }
 
-        // Autenticar al usuario mediante el backend.
         const result = await loginService(
             userNameOrEmail.trim(),
             password
         );
 
-        // Guardar los datos del usuario y el JWT en la sesión.
         await createUserSession(
             req,
             result.user,
             result.token
         );
 
-        // Redirigir según el rol del usuario.
         switch (result.user.role) {
             case 'Client':
                 return res.redirect('/client/home');
 
             case 'Commerce':
-                return res.redirect('/commerce/products');
+    return res.redirect('/commerce/home');
 
             case 'Delivery':
-                return res.redirect('/delivery/profile');
+    return res.redirect('/delivery/home');
 
             case 'Admin':
                 return res.redirect('/');
@@ -110,8 +107,8 @@ const login = async (req, res) => {
 
         return res.status(error.status || 500).render('auth/login', {
             title: 'Iniciar sesión',
-            userNameOrEmail: req.body.userNameOrEmail,
-            error: error.data?.message || 'No fue posible iniciar sesión. Verifica tus credenciales.',
+            userNameOrEmail,
+            error: error.data?.message || 'No fue posible iniciar sesión. Verifica tus credenciales e inténtalo nuevamente.',
         });
     }
 };
