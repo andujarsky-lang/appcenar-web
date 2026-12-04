@@ -2,6 +2,14 @@ const express = require('express');
 const { body, param } = require('express-validator');
 const mongoose = require('mongoose');
 const {
+    createCommerceType,
+    deleteCommerceType,
+    showCommerceTypes,
+    showCreateCommerceType,
+    showEditCommerceType,
+    updateCommerceType,
+} = require('../controllers/adminCommerceTypeController');
+const {
     createAdmin,
     showAdmins,
     showClients,
@@ -18,6 +26,9 @@ const {
 const {
     requireActiveRole,
 } = require('../middlewares/authMiddleware');
+const {
+    uploadCommerceTypeIcon,
+} = require('../middlewares/uploadMiddleware');
 const {
     validateRequest,
 } = require('../middlewares/validationMiddleware');
@@ -38,6 +49,75 @@ router.post(
     validateRequest,
     updateItbis,
 );
+const commerceTypeValidation = [
+    body('name')
+        .trim()
+        .isLength({ min: 2, max: 100 })
+        .withMessage('El nombre debe tener entre 2 y 100 caracteres.'),
+    body('description')
+        .optional({ values: 'falsy' })
+        .trim()
+        .isLength({ max: 500 })
+        .withMessage('La descripción no puede superar 500 caracteres.'),
+];
+
+router.get('/commerce-types', showCommerceTypes);
+router.get('/commerce-types/new', showCreateCommerceType);
+router.post(
+    '/commerce-types',
+    uploadCommerceTypeIcon,
+    [
+        ...commerceTypeValidation,
+        body('icon').custom((value, { req }) => {
+            if (!req.file) {
+                throw new Error(
+                    'Selecciona un icono para el tipo de comercio.',
+                );
+            }
+
+            return true;
+        }),
+    ],
+    validateRequest,
+    createCommerceType,
+);
+router.get(
+    '/commerce-types/:id/edit',
+    [
+        param('id')
+            .custom((value) => mongoose.isValidObjectId(value))
+            .withMessage('El identificador del tipo de comercio no es válido.'),
+    ],
+    validateRequest,
+    showEditCommerceType,
+);
+router.post(
+    '/commerce-types/:id',
+    uploadCommerceTypeIcon,
+    [
+        param('id')
+            .custom((value) => mongoose.isValidObjectId(value))
+            .withMessage('El identificador del tipo de comercio no es válido.'),
+        ...commerceTypeValidation,
+    ],
+    validateRequest,
+    updateCommerceType,
+);
+router.post(
+    '/commerce-types/:id/delete',
+    [
+        param('id')
+            .custom((value) => mongoose.isValidObjectId(value))
+            .withMessage('El identificador del tipo de comercio no es válido.'),
+        body('confirmName')
+            .trim()
+            .notEmpty()
+            .withMessage('Escribe el nombre del tipo de comercio.'),
+    ],
+    validateRequest,
+    deleteCommerceType,
+);
+
 router.get('/users/clients', showClients);
 router.get('/users/deliveries', showDeliveries);
 router.get('/users/commerces', showCommerces);

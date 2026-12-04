@@ -2,9 +2,8 @@ const { AsyncLocalStorage } = require('node:async_hooks');
 
 const requestStorage = new AsyncLocalStorage();
 
-const runWithRequestContext = (req, res, next) => {
+const runWithRequestContext = (req, res, next) =>
     requestStorage.run(req, next);
-};
 
 const getAuthToken = () => {
     const req = requestStorage.getStore();
