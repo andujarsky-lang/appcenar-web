@@ -202,7 +202,7 @@ const updateAddress = async (req, res) => {
                 $set: addressData,
             },
             {
-                new: true,
+                returnDocument: 'after',
                 runValidators: true,
             }
         );

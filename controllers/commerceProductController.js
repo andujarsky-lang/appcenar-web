@@ -1,6 +1,4 @@
-﻿const config = require('../config/environment');
-
-const {
+﻿const {
     getProducts,
     getProductById,
     createProduct: saveProduct,
@@ -9,18 +7,10 @@ const {
 } = require('../services/productService');
 
 const { getCategories } = require('../services/categoryService');
-
-// Obtener el origen del servidor API.
-const apiOrigin = new URL(config.apiBaseUrl).origin;
+const { buildImageUrl } = require('../utils/imageUrl');
 
 // Construir la URL pública de una imagen.
-const getProductImageUrl = (imagePath) => {
-    if (!imagePath) {
-        return null;
-    }
-
-    return `${apiOrigin}${imagePath.startsWith('/') ? '' : '/'}${imagePath}`;
-};
+const getProductImageUrl = (imagePath) => buildImageUrl(imagePath);
 
 // Obtener las categorías activas del comercio.
 const getActiveCategories = async () => {

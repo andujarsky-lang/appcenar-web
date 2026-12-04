@@ -1,13 +1,13 @@
 const { get, patch } = require('./apiService');
 
 const getDeliveryProfile = async () => {
-    const response = await get('/delivery/me');
-    return response.data;
+    const response = await get('/account/me');
+    return response.data.user;
 };
 
 const updateDeliveryProfile = async (formData) => {
-    const response = await patch('/delivery/me', formData);
-    return response.data;
+    const response = await patch('/account/me', formData);
+    return response.data.user;
 };
 
 module.exports = {

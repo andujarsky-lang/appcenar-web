@@ -99,10 +99,29 @@
             {{#if isAdmin}}
                 <ul class="navbar-nav ms-auto">
                     <li class="nav-item">
-                        <a class="nav-link" href="/">Inicio</a>
+                        <a class="nav-link" href="/admin/dashboard">Dashboard</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a
+                            class="nav-link dropdown-toggle"
+                            href="#"
+                            role="button"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false">
+                            Usuarios
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="/admin/users/clients">Clientes</a></li>
+                            <li><a class="dropdown-item" href="/admin/users/deliveries">Repartidores</a></li>
+                            <li><a class="dropdown-item" href="/admin/users/commerces">Comercios</a></li>
+                            <li><a class="dropdown-item" href="/admin/users/admins">Administradores</a></li>
+                        </ul>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="#">Administración</a>
+                        <a class="nav-link" href="/admin/configuration">Configuración</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/admin/commerce-types">Tipos de comercio</a>
                     </li>
                     <li class="nav-item">
                         <form action="/logout" method="POST">

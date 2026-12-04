@@ -15,3 +15,61 @@ main {
     font-weight: 700;
     letter-spacing: 0.5px;
 }
+
+.admin-page {
+    --admin-accent: #6f42c1;
+}
+
+.admin-metric-card {
+    border-top: 4px solid var(--admin-accent) !important;
+}
+
+.metric-label,
+.metric-value {
+    display: block;
+}
+
+.metric-label {
+    color: #6c757d;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.metric-value {
+    color: #212529;
+    font-size: clamp(2rem, 5vw, 3rem);
+    line-height: 1.1;
+    margin: 0.5rem 0;
+}
+
+.admin-users-table thead th {
+    background: #f1f3f5;
+    color: #495057;
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    padding: 1rem;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.admin-users-table tbody td {
+    padding: 1rem;
+}
+
+.admin-avatar {
+    border-radius: 50%;
+    height: 44px;
+    object-fit: cover;
+    width: 44px;
+}
+
+.admin-avatar-placeholder {
+    align-items: center;
+    background: #e9ecef;
+    color: transparent;
+    display: inline-flex;
+    justify-content: center;
+    overflow: hidden;
+}

@@ -20,7 +20,11 @@ const buildProfileForm = (fields, file) => {
     return formData;
 };
 
-const getProfile = () => get('/account/me');
+const getProfile = async () => {
+    const response = await get('/account/me');
+
+    return response.data.user;
+};
 
 const updateProfile = (fields, file) => {
     const formData = buildProfileForm(fields, file);

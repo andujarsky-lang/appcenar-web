@@ -76,6 +76,18 @@ const uploadCommerceLogo = (req, res, next) => {
     });
 };
 
+// Recepción del icono de un tipo de comercio.
+const uploadCommerceTypeIcon = (req, res, next) => {
+    upload.single('icon')(req, res, (error) => {
+        if (error) {
+            console.error('Error al recibir icono:', error.message);
+            req.uploadError = error;
+        }
+
+        next();
+    });
+};
+
 // Recepción de la imagen de un producto.
 const uploadProductImage = (req, res, next) => {
     upload.single('image')(req, res, (error) => {
@@ -92,5 +104,6 @@ module.exports = {
     uploadRegistrationImage,
     uploadProfileImage,
     uploadCommerceLogo,
+    uploadCommerceTypeIcon,
     uploadProductImage,
 };

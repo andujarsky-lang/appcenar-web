@@ -5,12 +5,11 @@ const {
 } = require('../services/registrationService');
 
 const {
-  login: loginService,
   activateAccount: activateAccountService,
   forgotPassword: forgotPasswordService,
+  login: loginService,
   resetPassword: resetPasswordService,
 } = require('../services/authService');
-
 const {
     createUserSession,
     destroyUserSession,
@@ -90,7 +89,7 @@ const login = async (req, res) => {
     return res.redirect('/delivery/home');
 
             case 'Admin':
-                return res.redirect('/');
+                return res.redirect('/admin/dashboard');
 
             default:
                 await destroyUserSession(req);
