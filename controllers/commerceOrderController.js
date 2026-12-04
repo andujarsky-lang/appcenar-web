@@ -5,9 +5,7 @@
 } = require('../services/orderService');
 
 const { getAccountProfile } = require('../services/accountProfileService');
-const config = require('../config/environment');
-
-const apiOrigin = new URL(config.apiBaseUrl).origin;
+const { buildImageUrl } = require('../utils/imageUrl');
 
 // Formatear cantidades monetarias.
 const formatCurrency = (amount) => {
@@ -98,9 +96,7 @@ const showCommerceOrderDetail = async (req, res) => {
 
         const items = (order.items || []).map(item => ({
             ...item,
-            imageUrl: item.image
-                ? `${apiOrigin}${item.image.startsWith('/') ? '' : '/'}${item.image}`
-                : null,
+            imageUrl: buildImageUrl(item.image),
             formattedPrice: formatCurrency(item.unitPrice),
             formattedTotal: formatCurrency(item.lineTotal),
         }));

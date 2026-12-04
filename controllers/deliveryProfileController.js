@@ -1,21 +1,17 @@
-const config = require('../config/environment');
-
 const {
     getDeliveryProfile,
     updateDeliveryProfile,
 } = require('../services/deliveryProfileService');
+const { buildImageUrl } = require('../utils/imageUrl');
 
 const showDeliveryProfile = async (req, res) => {
     try {
         const profile = await getDeliveryProfile();
-        const apiOrigin = new URL(config.apiBaseUrl).origin;
 
         return res.render('delivery/profile', {
             title: 'Mi perfil',
             profile,
-            profileImageUrl: profile.profileImage
-                ? `${apiOrigin}${profile.profileImage}`
-                : null,
+            profileImageUrl: buildImageUrl(profile.profileImage),
         });
     } catch (error) {
         console.error('Error al cargar perfil del delivery:', error);

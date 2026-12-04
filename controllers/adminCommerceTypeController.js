@@ -1,5 +1,4 @@
 const mongoose = require('mongoose');
-const config = require('../config/environment');
 const { Commerce } = require('../models');
 const service = require('../services/commerceTypeService');
 const { paginationView } = require('../utils/adminPagination');
@@ -7,10 +6,9 @@ const {
     commerceTypeApiParams,
     commerceTypeQuery,
 } = require('../utils/commerceTypeQuery');
+const { buildImageUrl } = require('../utils/imageUrl');
 
-const apiOrigin = config.apiBaseUrl.replace(/\/api\/?$/, '');
-
-const iconUrl = (icon) => (icon ? `${apiOrigin}${icon}` : null);
+const iconUrl = (icon) => buildImageUrl(icon);
 
 const renderFailure = (res, error, message) => {
     console.error(message, error);
