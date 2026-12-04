@@ -1,6 +1,22 @@
 <div class="container py-4">
     <h1 class="mb-4">Perfil del comercio</h1>
 
+{{#if success}}
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        {{success}}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"
+            aria-label="Cerrar"></button>
+    </div>
+{{/if}}
+
+{{#if error}}
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        {{error}}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"
+            aria-label="Cerrar"></button>
+    </div>
+{{/if}}
+
     <form action="/commerce/profile" method="POST" enctype="multipart/form-data">
         <div class="mb-3">
             <label class="form-label">Correo electrónico</label>
@@ -27,13 +43,95 @@
         </div>
 
         <div class="mb-3">
-            <label class="form-label">Logo del comercio</label>
-            <input type="file" name="logo" class="form-control"
-                accept="image/png,image/jpeg,image/webp">
+    <label class="form-label">Logo del comercio</label>
+
+    {{#if logoUrl}}
+        <div class="mb-3">
+            <p class="text-muted mb-2">Logo actual:</p>
+            <img
+                src="{{logoUrl}}"
+                alt="Logo actual del comercio"
+                class="img-thumbnail"
+                style="width: 150px; height: 150px; object-fit: contain;"
+            >
         </div>
+    {{else}}
+        <p class="text-muted">No hay un logo disponible.</p>
+    {{/if}}
+
+    <label for="logo" class="form-label">Seleccionar nuevo logo:</label>
+
+    <input
+        type="file"
+        id="logo"
+        name="logo"
+        class="form-control"
+        accept="image/png,image/jpeg,image/webp"
+    >
+
+    <small class="text-muted">
+        Formatos permitidos: PNG, JPG y WEBP.
+    </small>
+
+    <div id="logoPreviewContainer" class="mt-3" style="display: none;">
+        <p class="text-muted mb-2">Vista previa del nuevo logo:</p>
+        <img
+            id="logoPreview"
+            src=""
+            alt="Vista previa del nuevo logo"
+            class="img-thumbnail"
+            style="width: 150px; height: 150px; object-fit: contain;"
+        >
+    </div>
+</div>
 
         <button type="submit" class="btn btn-primary">
             Guardar cambios
         </button>
     </form>
+
+    <script>
+    const logoInput = document.getElementById('logo');
+    const logoPreview = document.getElementById('logoPreview');
+    const logoPreviewContainer = document.getElementById('logoPreviewContainer');
+
+    let previewUrl = null;
+
+    logoInput.addEventListener('change', function () {
+        const file = this.files[0];
+
+        if (!file) {
+            return;
+        }
+
+        const allowedTypes = [
+            'image/png',
+            'image/jpeg',
+            'image/webp'
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+    alert('Selecciona una imagen PNG, JPG o WEBP.');
+    this.value = '';
+
+    if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+        previewUrl = null;
+    }
+
+    logoPreview.src = '';
+    logoPreviewContainer.style.display = 'none';
+    return;
+}
+
+        if (previewUrl) {
+            URL.revokeObjectURL(previewUrl);
+        }
+
+        previewUrl = URL.createObjectURL(file);
+
+        logoPreview.src = previewUrl;
+        logoPreviewContainer.style.display = 'block';
+    });
+</script>
 </div>

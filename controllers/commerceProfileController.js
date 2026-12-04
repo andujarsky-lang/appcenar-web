@@ -1,3 +1,5 @@
+const config = require('../config/environment');
+
 const {
     getAccountProfile,
     updateAccountProfile,
@@ -7,9 +9,14 @@ const showCommerceProfile = async (req, res) => {
     try {
         const profile = await getAccountProfile();
 
+        const apiOrigin = config.apiBaseUrl.replace(/\/api\/?$/, '');
+
         return res.render('commerce/profile', {
             title: 'Perfil del comercio',
             profile,
+            logoUrl: profile.commerce.logo
+                ? `${apiOrigin}${profile.commerce.logo}`
+                : null,
         });
     } catch (error) {
         console.error('Error al cargar perfil del comercio:', error);

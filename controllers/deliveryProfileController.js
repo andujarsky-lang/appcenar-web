@@ -1,15 +1,21 @@
+const config = require('../config/environment');
+
 const {
-    getAccountProfile,
-    updateAccountProfile,
-} = require('../services/accountProfileService');
+    getDeliveryProfile,
+    updateDeliveryProfile,
+} = require('../services/deliveryProfileService');
 
 const showDeliveryProfile = async (req, res) => {
     try {
-        const profile = await getAccountProfile();
+        const profile = await getDeliveryProfile();
+        const apiOrigin = new URL(config.apiBaseUrl).origin;
 
         return res.render('delivery/profile', {
             title: 'Mi perfil',
             profile,
+            profileImageUrl: profile.profileImage
+                ? `${apiOrigin}${profile.profileImage}`
+                : null,
         });
     } catch (error) {
         console.error('Error al cargar perfil del delivery:', error);
@@ -20,7 +26,7 @@ const showDeliveryProfile = async (req, res) => {
     }
 };
 
-const updateDeliveryProfile = async (req, res) => {
+const updateDeliveryProfileController = async (req, res) => {
     try {
         const formData = new FormData();
 
@@ -36,7 +42,7 @@ const updateDeliveryProfile = async (req, res) => {
             );
         }
 
-        await updateAccountProfile(formData);
+        await updateDeliveryProfile(formData);
 
         req.session.flashSuccess = 'Perfil actualizado correctamente.';
         return res.redirect('/delivery/profile');
@@ -50,5 +56,5 @@ const updateDeliveryProfile = async (req, res) => {
 
 module.exports = {
     showDeliveryProfile,
-    updateDeliveryProfile,
+    updateDeliveryProfile: updateDeliveryProfileController,
 };

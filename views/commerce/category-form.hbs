@@ -1,0 +1,89 @@
+<div class="container py-4">
+
+    <!-- Encabezado -->
+    <div class="mb-4">
+        <a href="/commerce/categories" class="text-decoration-none">
+            &larr; Volver a categorías
+        </a>
+
+        <h1 class="fw-bold mt-3">
+            {{title}}
+        </h1>
+
+        <p class="text-secondary">
+            Completa los datos de la categoría.
+        </p>
+    </div>
+
+    <!-- Mensajes -->
+    {{#if error}}
+        <div class="alert alert-danger" role="alert">
+            {{error}}
+        </div>
+    {{/if}}
+
+    {{#if success}}
+        <div class="alert alert-success" role="alert">
+            {{success}}
+        </div>
+    {{/if}}
+
+    <!-- Formulario -->
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+
+            <form action="{{formAction}}" method="POST">
+
+                <!-- Nombre -->
+                <div class="mb-3">
+                    <label for="name" class="form-label fw-semibold">
+                        Nombre
+                    </label>
+
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        class="form-control"
+                        value="{{category.name}}"
+                        maxlength="80"
+                        required
+                    >
+                </div>
+
+                <!-- Descripción -->
+                <div class="mb-4">
+                    <label for="description" class="form-label fw-semibold">
+                        Descripción
+                    </label>
+
+                    <textarea
+                        id="description"
+                        name="description"
+                        class="form-control"
+                        rows="4"
+                        maxlength="300"
+                        required
+                    >{{category.description}}</textarea>
+                </div>
+
+                <!-- Botones -->
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        {{submitText}}
+                    </button>
+
+                    <a
+                        href="/commerce/categories"
+                        class="btn btn-outline-secondary"
+                    >
+                        Cancelar
+                    </a>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>

@@ -7,12 +7,24 @@ const User = require('../models/User');
 const Role = require('../models/Role');
 
 const { USER_ROLES } = require('../constants/domain');
+const config = require('../config/environment');
+
+const apiOrigin = new URL(config.apiBaseUrl).origin;
+
+const buildImageUrl = (image) => {
+    if (!image) return null;
+
+    if (/^https?:\/\//i.test(image)) {
+        return image;
+    }
+
+    return `${apiOrigin}${image.startsWith('/') ? '' : '/'}${image}`;
+};
 
 const showProductsByCommerce = async (req, res) => {
     try {
         const { commerceId } = req.params;
 
-        // 1. Validar el identificador del comercio.
         if (!mongoose.Types.ObjectId.isValid(commerceId)) {
             return res.status(400).render('error', {
                 title: 'Solicitud inválida',
@@ -20,7 +32,6 @@ const showProductsByCommerce = async (req, res) => {
             });
         }
 
-        // 2. Buscar el comercio.
         const commerce = await Commerce.findById(commerceId).lean();
 
         if (!commerce) {
@@ -30,7 +41,6 @@ const showProductsByCommerce = async (req, res) => {
             });
         }
 
-        // 3. Comprobar que el propietario sea un comercio activo.
         const commerceRole = await Role.findOne({
             name: USER_ROLES.COMMERCE,
         }).select('_id').lean();
@@ -52,7 +62,6 @@ const showProductsByCommerce = async (req, res) => {
             });
         }
 
-        // 4. Consultar las categorías activas del comercio.
         const categories = await Category.find({
             commerce: commerce._id,
             isActive: true,
@@ -60,7 +69,6 @@ const showProductsByCommerce = async (req, res) => {
             .sort({ name: 1 })
             .lean();
 
-        // 5. Consultar los productos activos de esas categorías.
         const categoryIds = categories.map(category => category._id);
 
         const products = categoryIds.length
@@ -73,15 +81,19 @@ const showProductsByCommerce = async (req, res) => {
                 .lean()
             : [];
 
-        // 6. Agrupar los productos dentro de sus categorías.
         const categoriesWithProducts = categories.map(category => ({
             ...category,
-            products: products.filter(
-                product => product.category.toString() === category._id.toString()
-            ),
+            products: products
+                .filter(
+                    product =>
+                        product.category.toString() === category._id.toString()
+                )
+                .map(product => ({
+                    ...product,
+                    imageUrl: buildImageUrl(product.image),
+                })),
         }));
 
-        // 7. Renderizar el catálogo.
         return res.render('client/products', {
             title: `${commerce.name} | AppCenar`,
             user: req.session.user,

@@ -68,6 +68,13 @@ app.use((req, res, next) => {
     res.locals.success = req.session.flashSuccess || null;
     res.locals.error = req.session.flashError || null;
 
+    const cartItems = req.session.cart?.items || [];
+
+res.locals.cartCount = cartItems.reduce(
+    (total, item) => total + item.quantity,
+    0
+);
+
     delete req.session.flashSuccess;
     delete req.session.flashError;
 

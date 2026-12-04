@@ -8,7 +8,16 @@ const requireAuth = (req, res, next) => {
 
 const requireGuest = (req, res, next) => {
     if (req.session.user) {
-        return res.redirect('/');
+        const role = req.session.user.role;
+
+        const roleRoutes = {
+            Client: '/client/home',
+            Commerce: '/commerce/home',
+            Delivery: '/delivery/home',
+            Admin: '/'
+        };
+
+        return res.redirect(roleRoutes[role] || '/');
     }
 
     next();

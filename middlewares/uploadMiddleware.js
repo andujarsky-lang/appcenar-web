@@ -53,7 +53,6 @@ const uploadProfileImage = (req, res, next) => {
     uploadSingle(req, res, (error) => {
         if (error) {
             console.error('Error al recibir foto de perfil:', error.message);
-
             req.uploadError = error;
         }
 
@@ -61,6 +60,7 @@ const uploadProfileImage = (req, res, next) => {
     });
 };
 
+// Recepción del logo del comercio.
 const uploadCommerceLogo = (req, res, next) => {
     upload.single('logo')(req, res, (error) => {
         if (error) {
@@ -76,8 +76,21 @@ const uploadCommerceLogo = (req, res, next) => {
     });
 };
 
+// Recepción de la imagen de un producto.
+const uploadProductImage = (req, res, next) => {
+    upload.single('image')(req, res, (error) => {
+        if (error) {
+            console.error('Error al recibir imagen del producto:', error.message);
+            req.uploadError = error;
+        }
+
+        next();
+    });
+};
+
 module.exports = {
     uploadRegistrationImage,
     uploadProfileImage,
     uploadCommerceLogo,
+    uploadProductImage,
 };
