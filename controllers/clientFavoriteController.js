@@ -1,4 +1,9 @@
-const config = require('../config/environment');
+const { buildImageUrl } = require('../utils/imageUrl');
+const { paginationView } = require('../utils/adminPagination');
+const {
+    favoritesApiParams,
+    favoritesQuery,
+} = require('../utils/favoritesQuery');
 
 const {
     getFavorites,
@@ -69,7 +74,8 @@ const removeFavorite = async (req, res) => {
 // Mostrar los favoritos del cliente.
 const showFavorites = async (req, res) => {
     try {
-        const response = await getFavorites();
+        const query = favoritesQuery(req.query);
+        const response = await getFavorites(favoritesApiParams(query));
 
         const favoriteCommerces = (response.data || [])
             .filter(favorite => favorite.commerce)
@@ -80,16 +86,34 @@ const showFavorites = async (req, res) => {
                     ...commerce,
                     _id: commerce.id,
                     isFavorite: true,
-                    logo: commerce.logo
-                        ? new URL(commerce.logo, config.apiBaseUrl).href
-                        : null,
+                    logo: buildImageUrl(commerce.logo),
                 };
             });
+
+        const pagination = paginationView({
+            baseUrl: '/client/favorites',
+            page: response.pagination?.page ?? query.page,
+            pageSize: response.pagination?.pageSize ?? query.pageSize,
+            totalItems:
+                response.pagination?.totalItems ??
+                favoriteCommerces.length,
+            query: {
+                search: query.search,
+                sortDirection: query.sortDirection,
+            },
+        });
 
         return res.render('client/favorites', {
             title: 'Mis favoritos | AppCenar',
             user: req.session.user,
             commerces: favoriteCommerces,
+            hasFavorites: favoriteCommerces.length > 0,
+            filters: {
+                ...query,
+                directionAsc: query.sortDirection === 'asc',
+                directionDesc: query.sortDirection === 'desc',
+            },
+            pagination,
         });
     } catch (error) {
         console.error('Error al consultar favoritos:', error);
