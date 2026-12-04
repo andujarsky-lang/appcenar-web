@@ -58,9 +58,53 @@
 
                     <div class="card-body p-4 d-flex flex-column">
 
-                        <h3 class="h5 fw-bold">
-                            {{name}}
-                        </h3>
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <h3 class="h5 fw-bold mb-0">
+                                {{name}}
+                            </h3>
+
+                            {{#if isFavorite}}
+                                <form
+                                    action="/client/favorites/{{_id}}/remove"
+                                    method="POST"
+                                    class="flex-shrink-0"
+                                >
+                                    <input
+                                        type="hidden"
+                                        name="returnTo"
+                                        value="/client/commerce-types/{{../commerceType._id}}{{#if ../search}}?search={{../search}}{{/if}}"
+                                    >
+                                    <button
+                                        type="submit"
+                                        class="fav-heart fav-heart--on"
+                                        title="Quitar de favoritos"
+                                        aria-label="Quitar {{name}} de favoritos"
+                                    >
+                                        ♥
+                                    </button>
+                                </form>
+                            {{else}}
+                                <form
+                                    action="/client/favorites/{{_id}}"
+                                    method="POST"
+                                    class="flex-shrink-0"
+                                >
+                                    <input
+                                        type="hidden"
+                                        name="returnTo"
+                                        value="/client/commerce-types/{{../commerceType._id}}{{#if ../search}}?search={{../search}}{{/if}}"
+                                    >
+                                    <button
+                                        type="submit"
+                                        class="fav-heart"
+                                        title="Agregar a favoritos"
+                                        aria-label="Agregar {{name}} a favoritos"
+                                    >
+                                        ♡
+                                    </button>
+                                </form>
+                            {{/if}}
+                        </div>
 
                         <p class="text-secondary">
                             {{description}}
@@ -74,12 +118,6 @@
                             <strong>Horario:</strong>
                             {{openingTime}} - {{closingTime}}
                         </p>
-
-                        {{#if isFavorite}}
-                            <span class="badge bg-danger mb-3">
-                                ★ Favorito
-                            </span>
-                        {{/if}}
 
                         <a href="/client/commerces/{{_id}}/products"
                            class="btn btn-primary mt-auto">

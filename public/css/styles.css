@@ -73,3 +73,25 @@ main {
     justify-content: center;
     overflow: hidden;
 }
+
+/* Corazón de favorito en el listado de comercios. */
+.fav-heart {
+    background: transparent;
+    border: 0;
+    color: #adb5bd;
+    cursor: pointer;
+    font-size: 1.75rem;
+    line-height: 1;
+    padding: 0;
+    transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.fav-heart:hover,
+.fav-heart:focus-visible {
+    color: #dc3545;
+    transform: scale(1.15);
+}
+
+.fav-heart--on {
+    color: #dc3545;
+}
