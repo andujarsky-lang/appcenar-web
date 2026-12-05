@@ -72,9 +72,22 @@ plantilla en `.env.qa.example`.
 npm run start:qa
 
 # Web
-set NODE_ENV=qa
-npm start
+npm run start:qa
 ```
+
+## Demo
+
+La guía completa de la demo (cuentas, preparación de datos y recorrido por
+roles) está en [`docs/demo.md`](docs/demo.md).
+
+Antes de presentar, en el repositorio de la API:
+
+```bash
+npm run demo:prepare
+```
+
+Esto verifica los datos demo y libera al repartidor demo de pedidos en
+progreso abandonados en pruebas anteriores.
 
 ## Notas
 
