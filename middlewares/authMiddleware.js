@@ -14,7 +14,7 @@ const requireGuest = (req, res, next) => {
             Client: '/client/home',
             Commerce: '/commerce/home',
             Delivery: '/delivery/home',
-            Admin: '/'
+            Admin: '/admin/dashboard'
         };
 
         return res.redirect(roleRoutes[role] || '/');
