@@ -197,9 +197,9 @@ home de cada rol.
 
 ## Despliegue
 
-La web se publica en Railway junto a la API. La guía completa (base de datos,
-API, web y correos) está en el repositorio de la API: `docs/deployment.md`.
-Variables de la web en Railway:
+La web se publica en Railway junto a la API, con la base de datos en MongoDB
+Atlas. Railway asigna el puerto y la web detecta su proxy para usar cookies de
+sesión seguras (HTTPS). Variables de la web en Railway:
 
 ```env
 API_BASE_URL=https://<dominio-de-la-api>/api
