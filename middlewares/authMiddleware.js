@@ -1,87 +1,73 @@
-const requireAuth = (req, res, next) => {
+const { findSessionAccount } = require('../services/userService');
+const { destroyUserSession } = require('../services/sessionService');
+const { homeForRole } = require('../utils/roleHome');
+
+const SESSION_COOKIE = 'connect.sid';
+
+const renderForbidden = (res) =>
+    res.status(403).render('error', {
+        title: 'Acceso denegado',
+        message: 'No tienes permisos para acceder a esta sección.',
+    });
+
+const endSessionAndGoToLogin = async (req, res) => {
+    await destroyUserSession(req);
+    res.clearCookie(SESSION_COOKIE);
+
+    return res.redirect('/login');
+};
+
+// Un usuario con sesión no vuelve a ver login/registro: va al home de su rol.
+const requireGuest = async (req, res, next) => {
+    if (!req.session.user) {
+        return next();
+    }
+
+    const home = homeForRole(req.session.user.role);
+
+    if (home) {
+        return res.redirect(home);
+    }
+
+    await destroyUserSession(req);
+    res.clearCookie(SESSION_COOKIE);
+
+    return next();
+};
+
+/**
+ * Permite el acceso solo a usuarios activos con alguno de los roles
+ * indicados. Si el administrador inactiva la cuenta, la sesión se cierra.
+ */
+const requireRole = (...allowedRoles) => async (req, res, next) => {
     if (!req.session.user) {
         return res.redirect('/login');
     }
 
-    next();
-};
+    try {
+        const account = await findSessionAccount(req.session.user.id);
 
-const requireGuest = (req, res, next) => {
-    if (req.session.user) {
-        const role = req.session.user.role;
+        if (!account?.isActive) {
+            return endSessionAndGoToLogin(req, res);
+        }
 
-        const roleRoutes = {
-            Client: '/client/home',
-            Commerce: '/commerce/home',
-            Delivery: '/delivery/home',
-            Admin: '/admin/dashboard'
-        };
+        if (!allowedRoles.includes(account.roleName)) {
+            return renderForbidden(res);
+        }
 
-        return res.redirect(roleRoutes[role] || '/');
+        return next();
+    } catch (error) {
+        console.error('Error al validar la sesión:', error);
+
+        return res.status(500).render('error', {
+            title: 'Error',
+            message: 'No fue posible validar tu sesión.',
+        });
     }
-
-    next();
-};
-
-const requireRole = (...allowedRoles) => {
-    return (req, res, next) => {
-        if (!req.session.user) {
-            return res.redirect('/login');
-        }
-
-        if (!allowedRoles.includes(req.session.user.role)) {
-            return res.status(403).render('error', {
-                title: 'Acceso denegado',
-                message: 'No tienes permisos para acceder a esta sección.',
-            });
-        }
-
-        next();
-    };
-};
-
-const requireActiveRole = (...allowedRoles) => {
-    return async (req, res, next) => {
-        if (!req.session.user) {
-            return res.redirect('/login');
-        }
-
-        try {
-            const { User } = require('../models');
-            const user = await User.findById(req.session.user.id)
-                .populate('role', 'name')
-                .lean();
-
-            if (!user?.isActive) {
-                return req.session.destroy(() => {
-                    res.clearCookie('connect.sid');
-                    res.redirect('/login');
-                });
-            }
-
-            if (!allowedRoles.includes(user.role?.name)) {
-                return res.status(403).render('error', {
-                    title: 'Acceso denegado',
-                    message:
-                        'No tienes permisos para acceder a esta sección.',
-                });
-            }
-
-            return next();
-        } catch (error) {
-            console.error('Error al validar la sesión:', error);
-
-            return res.status(500).render('error', {
-                title: 'Error',
-                message: 'No fue posible validar tu sesión.',
-            });
-        }
-    };
 };
 
 module.exports = {
-    requireActiveRole,
-    requireAuth,
     requireGuest,
     requireRole,
+    SESSION_COOKIE,
 };

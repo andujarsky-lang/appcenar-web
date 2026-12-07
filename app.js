@@ -1,8 +1,8 @@
 const express = require('express');
 const { engine } = require('express-handlebars');
 const session = require('express-session');
+const path = require('node:path');
 const { runWithRequestContext } = require('./services/requestContext');
-const path = require('path');
 
 const config = require('./config/environment');
 const { connectDatabase } = require('./config/database');
@@ -11,8 +11,13 @@ const adminRoutes = require('./routes/adminRoutes');
 const clientRoutes = require('./routes/clientRoutes');
 const commerceRoutes = require('./routes/commerceRoutes');
 const deliveryRoutes = require('./routes/deliveryRoutes');
+const { errorHandler, notFound } = require('./middlewares/errorMiddleware');
+const viewLocals = require('./middlewares/viewLocals');
 
 const app = express();
+
+// Necesario detrás del proxy de Railway para detectar HTTPS (cookie segura).
+app.set('trust proxy', config.trustProxy);
 
 // Configuración de Handlebars
 app.engine('hbs', engine({
@@ -46,63 +51,30 @@ app.use(session({
     saveUninitialized: false,
     cookie: {
         httpOnly: true,
+        sameSite: 'lax',
+        // 'auto': cookie segura cuando la petición llega por HTTPS.
+        secure: 'auto',
         maxAge: 1000 * 60 * 60
     }
 }));
 
-// Contexto de la petición para acceder al JWT
-app.use((req, res, next) => {
-    runWithRequestContext(req, res, next);
-});
+// Contexto de la petición: permite al apiService leer el JWT de la sesión.
+app.use(runWithRequestContext);
 
-// Compartir información de sesión con las vistas.
-app.use((req, res, next) => {
-    const role = req.session.user?.role;
+// Datos de sesión y mensajes flash para las vistas.
+app.use(viewLocals);
 
-    res.locals.isClient = role === 'Client';
-    res.locals.isCommerce = role === 'Commerce';
-    res.locals.isDelivery = role === 'Delivery';
-    res.locals.isAdmin = role === 'Admin';
-    res.locals.isAuthenticated = Boolean(req.session.user);
+// La pantalla inicial es el login (que redirige al home si hay sesión).
+app.get('/', (req, res) => res.redirect('/login'));
 
-    res.locals.success = req.session.flashSuccess || null;
-    res.locals.error = req.session.flashError || null;
-
-    const cartItems = req.session.cart?.items || [];
-
-res.locals.cartCount = cartItems.reduce(
-    (total, item) => total + item.quantity,
-    0
-);
-
-    delete req.session.flashSuccess;
-    delete req.session.flashError;
-
-    next();
-});
-
-// Página principal
-app.get('/', (req, res) => {
-    res.render('home', {
-        title: 'AppCenar',
-        message: 'Bienvenido a AppCenar'
-    });
-});
-
-// Rutas de autenticación
 app.use('/', authRoutes);
-
-// Rutas del cliente
 app.use('/client', clientRoutes);
-
-// Rutas del comercio
 app.use('/commerce', commerceRoutes);
-
-// Rutas del delivery
 app.use('/delivery', deliveryRoutes);
-
-// Rutas administrativas
 app.use('/admin', adminRoutes);
+
+app.use(notFound);
+app.use(errorHandler);
 
 // Iniciar servidor
 const PORT = config.port;

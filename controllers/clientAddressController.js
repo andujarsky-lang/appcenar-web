@@ -1,280 +1,120 @@
-const mongoose = require('mongoose');
-const Address = require('../models/Address');
+const addressService = require('../services/clientAddressService');
+const { renderConfirmDelete } = require('../utils/confirmDelete');
+const { renderError } = require('../utils/errorView');
+const { sessionUserId } = require('../utils/sessionUser');
 
-// Obtener el identificador del cliente autenticado.
-const getClientId = (req) => {
-    const clientId = req.session.user?._id || req.session.user?.id;
+const renderAddressForm = (res, { address, error, status = 200 }) =>
+    res.status(status).render('client/address-form', {
+        title: address?._id
+            ? 'Editar dirección'
+            : 'Agregar dirección',
+        address,
+        error,
+    });
 
-    if (!clientId || !mongoose.Types.ObjectId.isValid(clientId)) {
-        return null;
-    }
+// Vuelve a mostrar el formulario cuando falla la validación.
+const renderAddressFormError = (req, res, message) =>
+    renderAddressForm(res, {
+        address: { ...req.body, _id: req.params.addressId },
+        error: message,
+        status: 400,
+    });
 
-    return clientId;
-};
-
-// Mostrar las direcciones del cliente.
 const showAddresses = async (req, res) => {
     try {
-        const clientId = getClientId(req);
-
-        if (!clientId) {
-            return res.status(401).render('error', {
-                title: 'Sesión inválida',
-                message: 'No fue posible identificar al cliente.',
-            });
-        }
-
-        const addresses = await Address.find({
-            client: clientId,
-        })
-            .sort({ createdAt: -1 })
-            .lean();
+        const addresses = await addressService.listAddresses(sessionUserId(req));
 
         return res.render('client/addresses', {
-            title: 'Mis direcciones | AppCenar',
+            title: 'Mis direcciones',
             user: req.session.user,
             addresses,
         });
-
     } catch (error) {
-        console.error('Error al consultar las direcciones:', error);
-
-        return res.status(500).render('error', {
-            title: 'Error',
-            message: 'No fue posible cargar tus direcciones.',
-        });
+        return renderError(res, error, 'No fue posible cargar tus direcciones.');
     }
 };
 
-// Mostrar el formulario para registrar una dirección.
-const showCreateAddress = (req, res) => {
-    return res.render('client/address-form', {
-        title: 'Agregar dirección | AppCenar',
-        user: req.session.user,
-    });
-};
+const showCreateAddress = (req, res) => renderAddressForm(res, {});
 
-// Registrar una dirección.
 const createAddress = async (req, res) => {
     try {
-        const clientId = getClientId(req);
-
-        if (!clientId) {
-            return res.status(401).render('error', {
-                title: 'Sesión inválida',
-                message: 'No fue posible identificar al cliente.',
-            });
-        }
-
-        const { label, street, sector, city, reference } = req.body;
-
-        const addressData = {
-            label,
-            street,
-            sector,
-            city,
-            reference,
-        };
-
-        for (const [field, value] of Object.entries(addressData)) {
-            if (typeof value !== 'string' || !value.trim()) {
-                return res.status(400).render('error', {
-                    title: 'Datos inválidos',
-                    message: 'Todos los campos de la dirección son obligatorios.',
-                });
-            }
-
-            addressData[field] = value.trim();
-        }
-
-        await Address.create({
-            ...addressData,
-            client: clientId,
-        });
+        await addressService.createAddress(sessionUserId(req), req.body);
+        req.session.flashSuccess = 'Dirección agregada correctamente.';
 
         return res.redirect('/client/addresses');
-
     } catch (error) {
-        console.error('Error al registrar la dirección:', error);
-
-        return res.status(500).render('error', {
-            title: 'Error',
-            message: 'No fue posible registrar la dirección.',
-        });
+        return renderError(res, error, 'No fue posible registrar la dirección.');
     }
 };
 
-// Mostrar el formulario para editar una dirección.
 const showEditAddress = async (req, res) => {
     try {
-        const clientId = getClientId(req);
-        const { addressId } = req.params;
-
-        if (!clientId) {
-            return res.status(401).render('error', {
-                title: 'Sesión inválida',
-                message: 'No fue posible identificar al cliente.',
-            });
-        }
-
-        if (!mongoose.Types.ObjectId.isValid(addressId)) {
-            return res.status(400).render('error', {
-                title: 'Solicitud inválida',
-                message: 'El identificador de la dirección no es válido.',
-            });
-        }
-
-        const address = await Address.findOne({
-            _id: addressId,
-            client: clientId,
-        }).lean();
-
-        if (!address) {
-            return res.status(404).render('error', {
-                title: 'Dirección no encontrada',
-                message: 'No se encontró la dirección solicitada.',
-            });
-        }
-
-        return res.render('client/address-form', {
-            title: 'Editar dirección | AppCenar',
-            user: req.session.user,
-            address,
-        });
-
-    } catch (error) {
-        console.error('Error al cargar la dirección:', error);
-
-        return res.status(500).render('error', {
-            title: 'Error',
-            message: 'No fue posible cargar la dirección.',
-        });
-    }
-};
-
-// Actualizar una dirección.
-const updateAddress = async (req, res) => {
-    try {
-        const clientId = getClientId(req);
-        const { addressId } = req.params;
-
-        if (!clientId) {
-            return res.status(401).render('error', {
-                title: 'Sesión inválida',
-                message: 'No fue posible identificar al cliente.',
-            });
-        }
-
-        if (!mongoose.Types.ObjectId.isValid(addressId)) {
-            return res.status(400).render('error', {
-                title: 'Solicitud inválida',
-                message: 'El identificador de la dirección no es válido.',
-            });
-        }
-
-        const { label, street, sector, city, reference } = req.body;
-
-        const addressData = {
-            label,
-            street,
-            sector,
-            city,
-            reference,
-        };
-
-        for (const [field, value] of Object.entries(addressData)) {
-            if (typeof value !== 'string' || !value.trim()) {
-                return res.status(400).render('error', {
-                    title: 'Datos inválidos',
-                    message: 'Todos los campos de la dirección son obligatorios.',
-                });
-            }
-
-            addressData[field] = value.trim();
-        }
-
-        const address = await Address.findOneAndUpdate(
-            {
-                _id: addressId,
-                client: clientId,
-            },
-            {
-                $set: addressData,
-            },
-            {
-                returnDocument: 'after',
-                runValidators: true,
-            }
+        const address = await addressService.getAddress(
+            sessionUserId(req),
+            req.params.addressId,
         );
 
-        if (!address) {
-            return res.status(404).render('error', {
-                title: 'Dirección no encontrada',
-                message: 'No se encontró la dirección solicitada.',
-            });
-        }
-
-        return res.redirect('/client/addresses');
-
+        return renderAddressForm(res, { address });
     } catch (error) {
-        console.error('Error al actualizar la dirección:', error);
-
-        return res.status(500).render('error', {
-            title: 'Error',
-            message: 'No fue posible actualizar la dirección.',
-        });
+        return renderError(res, error, 'No fue posible cargar la dirección.');
     }
 };
 
-// Eliminar una dirección del cliente.
-const deleteAddress = async (req, res) => {
+const updateAddress = async (req, res) => {
     try {
-        const clientId = getClientId(req);
-        const { addressId } = req.params;
-
-        if (!clientId) {
-            return res.status(401).render('error', {
-                title: 'Sesión inválida',
-                message: 'No fue posible identificar al cliente.',
-            });
-        }
-
-        if (!mongoose.Types.ObjectId.isValid(addressId)) {
-            return res.status(400).render('error', {
-                title: 'Solicitud inválida',
-                message: 'El identificador de la dirección no es válido.',
-            });
-        }
-
-        const address = await Address.findOneAndDelete({
-            _id: addressId,
-            client: clientId,
-        });
-
-        if (!address) {
-            return res.status(404).render('error', {
-                title: 'Dirección no encontrada',
-                message: 'No se encontró la dirección solicitada.',
-            });
-        }
+        await addressService.updateAddress(
+            sessionUserId(req),
+            req.params.addressId,
+            req.body,
+        );
+        req.session.flashSuccess = 'Dirección actualizada correctamente.';
 
         return res.redirect('/client/addresses');
-
     } catch (error) {
-        console.error('Error al eliminar la dirección:', error);
+        return renderError(res, error, 'No fue posible actualizar la dirección.');
+    }
+};
 
-        return res.status(500).render('error', {
-            title: 'Error',
-            message: 'No fue posible eliminar la dirección.',
+const confirmDeleteAddress = async (req, res) => {
+    try {
+        const address = await addressService.getAddress(
+            sessionUserId(req),
+            req.params.addressId,
+        );
+
+        return renderConfirmDelete(res, {
+            title: 'Eliminar dirección',
+            message: '¿Está seguro que desea eliminar esta dirección?',
+            detail: `${address.label}: ${address.street}, ${address.sector}, ${address.city}`,
+            actionUrl: `/client/addresses/${address._id}/delete`,
+            cancelUrl: '/client/addresses',
         });
+    } catch (error) {
+        return renderError(res, error, 'No fue posible cargar la dirección.');
+    }
+};
+
+const deleteAddress = async (req, res) => {
+    try {
+        await addressService.deleteAddress(
+            sessionUserId(req),
+            req.params.addressId,
+        );
+        req.session.flashSuccess = 'Dirección eliminada correctamente.';
+
+        return res.redirect('/client/addresses');
+    } catch (error) {
+        return renderError(res, error, 'No fue posible eliminar la dirección.');
     }
 };
 
 module.exports = {
+    confirmDeleteAddress,
+    createAddress,
+    deleteAddress,
+    renderAddressFormError,
     showAddresses,
     showCreateAddress,
-    createAddress,
     showEditAddress,
     updateAddress,
-    deleteAddress,
 };

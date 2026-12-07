@@ -1,54 +1,85 @@
 const express = require('express');
-const { body } = require('express-validator');
-const router = express.Router();
-
-const { uploadRegistrationImage } = require('../middlewares/uploadMiddleware');
-const { requireGuest } = require('../middlewares/authMiddleware');
 const {
-    validateLogin,
-} = require('../middlewares/validationMiddleware');
-
-const {
-    showLogin,
+    activateAccount,
+    forgotPassword,
     login,
     logout,
-    showRegister,
     register,
-    activateAccount,
-    showForgotPassword,
-    forgotPassword,
-    showResetPassword,
+    renderForgotPasswordError,
+    renderRegisterError,
+    renderResetPasswordError,
     resetPassword,
+    showForgotPassword,
+    showLogin,
+    showRegister,
+    showResetPassword,
 } = require('../controllers/authController');
-
-router.get('/login', requireGuest, showLogin);
-router.post(
-    '/login',
-    requireGuest,
-    [
-        body('userNameOrEmail')
-            .trim()
-            .notEmpty()
-            .withMessage('Introduce tu usuario o correo electrónico.'),
-        body('password')
-            .notEmpty()
-            .withMessage('Introduce tu contraseña.'),
-    ],
+const { requireGuest } = require('../middlewares/authMiddleware');
+const { uploadRegistrationImage } = require('../middlewares/uploadMiddleware');
+const {
+    validateForm,
     validateLogin,
-    login
-);
+} = require('../middlewares/validationMiddleware');
+const validators = require('../validators/authValidators');
 
+const router = express.Router();
+
+// Pantalla inicial: si ya hay sesión, se redirige al home del rol.
+router.get('/login', requireGuest, showLogin);
+router.post('/login', requireGuest, validators.login, validateLogin, login);
 router.post('/logout', logout);
 
+// Registro de cliente, delivery o comercio.
 router.get('/register', requireGuest, showRegister);
-router.post('/register', requireGuest, uploadRegistrationImage, register);
+router.post(
+    '/register',
+    requireGuest,
+    uploadRegistrationImage,
+    validators.register,
+    validateForm(renderRegisterError),
+    register,
+);
 
-router.get('/confirm-email', activateAccount);
+// Enlace de activación recibido por correo.
+router.get(
+    '/confirm-email',
+    validators.tokenQuery,
+    validateForm((req, res, message) =>
+        res.status(400).render('auth/login', {
+            title: 'Iniciar sesión',
+            error: message,
+        }),
+    ),
+    activateAccount,
+);
 
+// Recuperación de contraseña.
 router.get('/forgot-password', requireGuest, showForgotPassword);
-router.get('/reset-password', requireGuest, showResetPassword);
-
-router.post('/forgot-password', requireGuest, forgotPassword);
-router.post('/reset-password', requireGuest, resetPassword);
+router.post(
+    '/forgot-password',
+    requireGuest,
+    validators.forgotPassword,
+    validateForm(renderForgotPasswordError),
+    forgotPassword,
+);
+router.get(
+    '/reset-password',
+    requireGuest,
+    validators.tokenQuery,
+    validateForm((req, res, message) =>
+        res.status(400).render('auth/login', {
+            title: 'Iniciar sesión',
+            error: message,
+        }),
+    ),
+    showResetPassword,
+);
+router.post(
+    '/reset-password',
+    requireGuest,
+    validators.resetPassword,
+    validateForm(renderResetPasswordError),
+    resetPassword,
+);
 
 module.exports = router;

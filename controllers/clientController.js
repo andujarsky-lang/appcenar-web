@@ -1,25 +1,22 @@
-const { CommerceType } = require('../models');
+const { toCommerceTypeView } = require('../presenters/catalogPresenter');
+const catalogService = require('../services/clientCatalogService');
+const { renderError } = require('../utils/errorView');
 
 const showClientHome = async (req, res) => {
     try {
-        const commerceTypes = await CommerceType.find({
-            isActive: true,
-        })
-            .sort({ name: 1 })
-            .lean();
+        const commerceTypes = await catalogService.listActiveCommerceTypes();
 
         return res.render('client/home', {
-            title: 'Inicio | AppCenar',
+            title: 'Inicio',
             user: req.session.user,
-            commerceTypes,
+            commerceTypes: commerceTypes.map(toCommerceTypeView),
         });
     } catch (error) {
-        console.error('Error al cargar el Home del cliente:', error);
-
-        return res.status(500).render('error', {
-            title: 'Error',
-            message: 'No fue posible cargar los tipos de comercio.',
-        });
+        return renderError(
+            res,
+            error,
+            'No fue posible cargar los tipos de comercio.',
+        );
     }
 };
 

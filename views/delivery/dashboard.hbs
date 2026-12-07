@@ -74,7 +74,12 @@
                                     <td>#{{id}}</td>
 
                                     <td>
-                                        {{commerce.name}}
+                                        <div class="d-flex align-items-center gap-2">
+                                            {{#if commerce.logoUrl}}
+                                                <img src="{{commerce.logoUrl}}" alt="" class="commerce-logo-sm">
+                                            {{/if}}
+                                            <span>{{commerce.name}}</span>
+                                        </div>
                                     </td>
 
                                     <td>

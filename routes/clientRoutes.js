@@ -1,248 +1,162 @@
 const express = require('express');
-const router = express.Router();
-
-const { requireRole } = require('../middlewares/authMiddleware');
-
+const { USER_ROLES } = require('../constants/domain');
 const { showClientHome } = require('../controllers/clientController');
-
 const {
     showCommercesByType,
 } = require('../controllers/clientCatalogController');
-
 const {
     showProductsByCommerce,
 } = require('../controllers/clientProductController');
-
 const {
     addFavorite,
     removeFavorite,
     showFavorites,
 } = require('../controllers/clientFavoriteController');
-
 const {
+    confirmDeleteAddress,
+    createAddress,
+    deleteAddress,
+    renderAddressFormError,
     showAddresses,
     showCreateAddress,
-    createAddress,
     showEditAddress,
     updateAddress,
-    deleteAddress,
 } = require('../controllers/clientAddressController');
-
 const {
-    showCart,
     addToCart,
-    updateCartItem,
-    removeCartItem,
     clearCart,
+    removeCartItem,
+    showCart,
 } = require('../controllers/clientCartController');
-
 const {
-    showCheckout,
     createOrder,
-    showOrders,
+    showCheckout,
     showOrderDetail,
+    showOrders,
 } = require('../controllers/clientOrderController');
-
 const {
     showProfile,
     updateProfile,
 } = require('../controllers/clientProfileController');
-
+const { requireRole } = require('../middlewares/authMiddleware');
 const { uploadProfileImage } = require('../middlewares/uploadMiddleware');
-// ==========================================
-// INICIO DEL CLIENTE
-// ==========================================
+const {
+    validateForm,
+    validateRequest,
+    validateWithFlash,
+} = require('../middlewares/validationMiddleware');
+const validators = require('../validators/clientValidators');
 
-router.get(
-    '/home',
-    requireRole('Client'),
-    showClientHome
-);
+const router = express.Router();
 
-// ==========================================
-// PERFIL DEL CLIENTE
-// ==========================================
+router.use(requireRole(USER_ROLES.CLIENT));
 
-// Mostrar perfil.
-router.get(
-    '/profile',
-    requireRole('Client'),
-    showProfile
-);
-
-// Procesar actualización del perfil.
+// Home y perfil.
+router.get('/home', showClientHome);
+router.get('/profile', showProfile);
 router.post(
     '/profile',
-    requireRole('Client'),
     uploadProfileImage,
-    updateProfile
+    validators.profileBody,
+    validateWithFlash(() => '/client/profile'),
+    updateProfile,
 );
-// ==========================================
-// CATÁLOGO DE COMERCIOS
-// ==========================================
 
+// Catálogo: comercios por tipo y productos de un comercio.
 router.get(
     '/commerce-types/:commerceTypeId',
-    requireRole('Client'),
-    showCommercesByType
+    validators.commerceTypeId,
+    validateRequest,
+    showCommercesByType,
 );
-
-
-// ==========================================
-// PRODUCTOS DE UN COMERCIO
-// ==========================================
-
 router.get(
     '/commerces/:commerceId/products',
-    requireRole('Client'),
-    showProductsByCommerce
+    validators.commerceId,
+    validateRequest,
+    showProductsByCommerce,
 );
 
-
-// ==========================================
-// FAVORITOS
-// ==========================================
-
-// Consultar favoritos.
-router.get(
-    '/favorites',
-    requireRole('Client'),
-    showFavorites
-);
-
-// Agregar favorito.
+// Favoritos.
+router.get('/favorites', showFavorites);
 router.post(
     '/favorites/:commerceId',
-    requireRole('Client'),
-    addFavorite
+    validators.commerceId,
+    validateRequest,
+    addFavorite,
 );
-
-// Eliminar favorito.
 router.post(
     '/favorites/:commerceId/remove',
-    requireRole('Client'),
-    removeFavorite
+    validators.commerceId,
+    validateRequest,
+    removeFavorite,
 );
 
-
-// ==========================================
-// DIRECCIONES
-// ==========================================
-
-// Consultar direcciones.
-router.get(
-    '/addresses',
-    requireRole('Client'),
-    showAddresses
-);
-
-// Mostrar formulario de creación.
-router.get(
-    '/addresses/new',
-    requireRole('Client'),
-    showCreateAddress
-);
-
-// Crear dirección.
+// Direcciones.
+router.get('/addresses', showAddresses);
+router.get('/addresses/new', showCreateAddress);
 router.post(
     '/addresses',
-    requireRole('Client'),
-    createAddress
+    validators.addressBody,
+    validateForm(renderAddressFormError),
+    createAddress,
 );
-
-// Mostrar formulario de edición.
 router.get(
     '/addresses/:addressId/edit',
-    requireRole('Client'),
-    showEditAddress
+    validators.addressId,
+    validateRequest,
+    showEditAddress,
 );
-
-// Actualizar dirección.
 router.post(
     '/addresses/:addressId/edit',
-    requireRole('Client'),
-    updateAddress
+    validators.addressId,
+    validateRequest,
+    validators.addressBody,
+    validateForm(renderAddressFormError),
+    updateAddress,
 );
-
-// Eliminar dirección.
+router.get(
+    '/addresses/:addressId/delete',
+    validators.addressId,
+    validateRequest,
+    confirmDeleteAddress,
+);
 router.post(
     '/addresses/:addressId/delete',
-    requireRole('Client'),
-    deleteAddress
+    validators.addressId,
+    validateRequest,
+    deleteAddress,
 );
 
-
-// ==========================================
-// CARRITO
-// ==========================================
-
-// Consultar carrito.
-router.get(
-    '/cart',
-    requireRole('Client'),
-    showCart
-);
-
-// Agregar producto.
+// Pedido en curso (carrito en sesión).
+router.get('/cart', showCart);
 router.post(
     '/cart/add/:productId',
-    requireRole('Client'),
-    addToCart
+    validators.addToCart,
+    validateRequest,
+    addToCart,
 );
-
-// Actualizar cantidad.
-router.post(
-    '/cart/update/:productId',
-    requireRole('Client'),
-    updateCartItem
-);
-
-// Eliminar producto.
 router.post(
     '/cart/remove/:productId',
-    requireRole('Client'),
-    removeCartItem
+    validators.productId,
+    validateRequest,
+    removeCartItem,
 );
+router.post('/cart/clear', clearCart);
 
-// Vaciar carrito.
-router.post(
-    '/cart/clear',
-    requireRole('Client'),
-    clearCart
-);
-
-
-// ==========================================
-// PEDIDOS
-// ==========================================
-
-// Mostrar pantalla de confirmación.
-router.get(
-    '/checkout',
-    requireRole('Client'),
-    showCheckout
-);
-
-// Crear pedido.
+// Pedidos.
+router.get('/checkout', showCheckout);
 router.post(
     '/orders',
-    requireRole('Client'),
-    createOrder
+    validators.createOrder,
+    validateWithFlash(() => '/client/checkout'),
+    createOrder,
 );
-
-// Consultar historial de pedidos.
-router.get(
-    '/orders',
-    requireRole('Client'),
-    showOrders
-);
-
-// Consultar detalle de un pedido.
+router.get('/orders', showOrders);
 router.get(
     '/orders/:orderId',
-    requireRole('Client'),
-    showOrderDetail
+    validators.orderId,
+    validateRequest,
+    showOrderDetail,
 );
-
 
 module.exports = router;

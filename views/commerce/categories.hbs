@@ -81,18 +81,9 @@
                                                 Editar
                                             </a>
 
-                                            <form
-                                                action="/commerce/categories/{{this.id}}/delete"
-                                                method="POST"
-                                                onsubmit="return confirm('¿Está seguro que desea eliminar esta categoría?');"
-                                            >
-                                                <button
-                                                    type="submit"
-                                                    class="btn btn-sm btn-outline-danger"
-                                                >
-                                                    Eliminar
-                                                </button>
-                                            </form>
+                                            <a href="/commerce/categories/{{this.id}}/delete" class="btn btn-sm btn-outline-danger">
+                                                Eliminar
+                                            </a>
 
                                         </div>
                                     </td>

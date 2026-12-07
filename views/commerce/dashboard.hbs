@@ -32,6 +32,7 @@
 
                         <thead>
                             <tr>
+                                <th>Comercio</th>
                                 <th>Fecha</th>
                                 <th>Cliente</th>
                                 <th>Productos</th>
@@ -44,6 +45,14 @@
                         <tbody>
                             {{#each orders}}
                                 <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            {{#if this.commerce.logoUrl}}
+                                                <img src="{{this.commerce.logoUrl}}" alt="" class="commerce-logo-sm">
+                                            {{/if}}
+                                            <span>{{this.commerce.name}}</span>
+                                        </div>
+                                    </td>
                                     <td>{{this.formattedDate}}</td>
 
                                     <td>

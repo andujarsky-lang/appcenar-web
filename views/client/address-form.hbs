@@ -1,12 +1,14 @@
 <div class="container py-5">
 
+    {{> alerts}}
+
     <div class="mb-4">
         <a href="/client/addresses" class="text-decoration-none">
             ← Volver a mis direcciones
         </a>
 
         <h1 class="display-5 fw-bold mt-3">
-            {{#if address}}
+            {{#if address._id}}
                 Editar dirección
             {{else}}
                 Agregar dirección
@@ -22,7 +24,7 @@
         <div class="card-body p-4">
 
             <form
-                action="{{#if address}}/client/addresses/{{address._id}}/edit{{else}}/client/addresses{{/if}}"
+                action="{{#if address._id}}/client/addresses/{{address._id}}/edit{{else}}/client/addresses{{/if}}"
                 method="POST"
             >
 
@@ -105,7 +107,7 @@
                 <div class="d-flex gap-2">
 
                     <button type="submit" class="btn btn-primary">
-                        {{#if address}}
+                        {{#if address._id}}
                             Guardar cambios
                         {{else}}
                             Registrar dirección

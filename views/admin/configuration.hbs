@@ -3,7 +3,7 @@
         <a class="small text-decoration-none" href="/admin/dashboard">← Volver al dashboard</a>
         <h1 class="h2 mt-2 mb-1">Configuración</h1>
         <p class="text-secondary mb-0">
-            Define el porcentaje que se aplicará a los pedidos nuevos.
+            Valores generales del sistema.
         </p>
     </div>
 
@@ -12,38 +12,16 @@
     {{/if}}
 
     <div class="card border-0 shadow-sm">
-        <div class="card-body p-4">
-            <h2 class="h5">ITBIS</h2>
-            <p class="text-secondary">{{description}}</p>
+        <div class="card-body p-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h2 class="h5 mb-1">ITBIS</h2>
+                <p class="display-6 fw-bold mb-1">{{itbis}}%</p>
+                <p class="text-secondary mb-0">{{description}}</p>
+            </div>
 
-            <form
-                action="/admin/configuration/itbis"
-                method="POST"
-                onsubmit="return confirm('¿Confirmas el cambio del ITBIS? Este porcentaje se aplicará a los pedidos nuevos.');">
-                <div class="row g-3 align-items-end">
-                    <div class="col-md-6">
-                        <label class="form-label" for="value">Porcentaje de ITBIS</label>
-                        <div class="input-group">
-                            <input
-                                class="form-control"
-                                id="value"
-                                name="value"
-                                type="number"
-                                min="0"
-                                max="100"
-                                step="0.01"
-                                value="{{itbis}}"
-                                required>
-                            <span class="input-group-text">%</span>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <button class="btn btn-primary" type="submit">
-                            Guardar configuración
-                        </button>
-                    </div>
-                </div>
-            </form>
+            <a class="btn btn-primary" href="/admin/configuration/edit">
+                Editar
+            </a>
         </div>
     </div>
 </section>

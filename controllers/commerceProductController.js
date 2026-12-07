@@ -1,232 +1,133 @@
-﻿const {
-    getProducts,
-    getProductById,
-    createProduct: saveProduct,
-    updateProduct: saveProductChanges,
-    deleteProduct: removeProduct,
-} = require('../services/productService');
-
+const {
+    toCategoryOptions,
+    toProductView,
+} = require('../presenters/commercePresenter');
 const { getCategories } = require('../services/categoryService');
-const { buildImageUrl } = require('../utils/imageUrl');
+const productService = require('../services/productService');
+const { renderConfirmDelete } = require('../utils/confirmDelete');
+const { flashError, renderError } = require('../utils/errorView');
+const { takeFormDraft } = require('../utils/sessionUser');
 
-// Construir la URL pública de una imagen.
-const getProductImageUrl = (imagePath) => buildImageUrl(imagePath);
+const renderProductForm = async (res, { product, formAction, isEditing }) => {
+    const { data: categories = [] } = await getCategories();
 
-// Obtener las categorías activas del comercio.
-const getActiveCategories = async () => {
-    const response = await getCategories({
-        page: 1,
-        pageSize: 100,
-        isActive: true,
-        sortBy: 'name',
-        sortDirection: 'asc',
+    return res.render('commerce/product-form', {
+        title: isEditing ? 'Editar producto' : 'Crear producto',
+        product,
+        categories: toCategoryOptions(
+            categories,
+            product.category?.id || product.categoryId,
+        ),
+        formAction,
+        submitText: isEditing ? 'Guardar cambios' : 'Crear producto',
+        isEditing,
     });
-
-    return response.data || [];
 };
 
-// Construir los datos del producto y su imagen.
-const buildProductFormData = (body, file) => {
-    const formData = new FormData();
-
-    formData.append('name', body.name || '');
-    formData.append('description', body.description || '');
-    formData.append('price', body.price ?? '');
-    formData.append('categoryId', body.categoryId || '');
-
-    if (file) {
-        formData.append(
-            'image',
-            new Blob([file.buffer], { type: file.mimetype }),
-            file.originalname
-        );
-    }
-
-    return formData;
-};
-
-// Mostrar los productos del comercio.
 const showProducts = async (req, res) => {
     try {
-        const response = await getProducts({
-            page: 1,
-            pageSize: 100,
-            sortBy: 'createdAt',
-            sortDirection: 'desc',
-        });
-
-        const products = (response.data || []).map(product => ({
-            ...product,
-            imageUrl: getProductImageUrl(product.image),
-        }));
+        const response = await productService.getProducts();
 
         return res.render('commerce/products', {
             title: 'Mis productos',
-            products,
+            products: (response.data || []).map(toProductView),
         });
     } catch (error) {
-        console.error('Error al cargar productos:', error);
-
-        return res.status(error.status || 500).render('error', {
-            title: 'Error',
-            message:
-                error.data?.message ||
-                'No fue posible cargar los productos.',
-        });
+        return renderError(res, error, 'No fue posible cargar los productos.');
     }
 };
 
-// Mostrar el formulario para crear un producto.
 const showCreateProduct = async (req, res) => {
     try {
-        const categories = await getActiveCategories();
-
-        return res.render('commerce/product-form', {
-            title: 'Crear producto',
-            product: {},
-            categories,
+        return await renderProductForm(res, {
+            product: takeFormDraft(req),
             formAction: '/commerce/products',
-            submitText: 'Crear producto',
             isEditing: false,
         });
     } catch (error) {
-        console.error('Error al cargar categorías:', error);
-
-        return res.status(error.status || 500).render('error', {
-            title: 'Error',
-            message:
-                error.data?.message ||
-                'No fue posible cargar las categorías.',
-        });
+        return renderError(res, error, 'No fue posible cargar las categorías.');
     }
 };
 
-// Crear un producto.
 const createProduct = async (req, res) => {
     try {
-        if (req.uploadError) {
-            throw req.uploadError;
-        }
-
-        if (!req.file) {
-            throw new Error('Debes seleccionar una imagen para el producto.');
-        }
-
-        const productData = buildProductFormData(req.body, req.file);
-
-        await saveProduct(productData);
-
-        req.session.flashSuccess =
-            'Producto creado correctamente.';
+        await productService.createProduct(req.body, req.file);
+        req.session.flashSuccess = 'Producto creado correctamente.';
 
         return res.redirect('/commerce/products');
     } catch (error) {
-        console.error('Error al crear producto:', error);
-
-        req.session.flashError =
-            error.data?.message ||
-            error.message ||
-            'No fue posible crear el producto.';
+        req.session.formDraft = req.body;
+        flashError(req, error, 'No fue posible crear el producto.');
 
         return res.redirect('/commerce/products/new');
     }
 };
 
-// Mostrar el formulario para editar un producto.
 const showEditProduct = async (req, res) => {
     try {
-        const [productResponse, categoriesResponse] = await Promise.all([
-            getProductById(req.params.id),
-            getCategories({
-                page: 1,
-                pageSize: 100,
-                sortBy: 'name',
-                sortDirection: 'asc',
-            }),
-        ]);
+        const { data: product } = await productService.getProductById(
+            req.params.id,
+        );
 
-        const product = {
-            ...productResponse.data,
-            imageUrl: getProductImageUrl(productResponse.data.image),
-        };
-
-        const categories = (categoriesResponse.data || []).map(category => ({
-            ...category,
-            selected: category.id === product.category?.id,
-        }));
-
-        return res.render('commerce/product-form', {
-            title: 'Editar producto',
-            product,
-            categories,
+        return await renderProductForm(res, {
+            product: { ...toProductView(product), ...takeFormDraft(req) },
             formAction: `/commerce/products/${req.params.id}`,
-            submitText: 'Guardar cambios',
             isEditing: true,
         });
     } catch (error) {
-        console.error('Error al consultar producto:', error);
-
-        return res.status(error.status || 500).render('error', {
-            title: 'Error',
-            message:
-                error.data?.message ||
-                'No fue posible cargar el producto.',
-        });
+        return renderError(res, error, 'No fue posible cargar el producto.');
     }
 };
 
-// Actualizar un producto.
 const updateProduct = async (req, res) => {
     try {
-        if (req.uploadError) {
-            throw req.uploadError;
-        }
-
-        const productData = buildProductFormData(req.body, req.file);
-
-        await saveProductChanges(req.params.id, productData);
-
-        req.session.flashSuccess =
-            'Producto actualizado correctamente.';
+        await productService.updateProduct(req.params.id, req.body, req.file);
+        req.session.flashSuccess = 'Producto actualizado correctamente.';
 
         return res.redirect('/commerce/products');
     } catch (error) {
-        console.error('Error al actualizar producto:', error);
+        req.session.formDraft = req.body;
+        flashError(req, error, 'No fue posible actualizar el producto.');
 
-        req.session.flashError =
-            error.data?.message ||
-            error.message ||
-            'No fue posible actualizar el producto.';
-
-        return res.redirect(
-            `/commerce/products/${req.params.id}/edit`
-        );
+        return res.redirect(`/commerce/products/${req.params.id}/edit`);
     }
 };
 
-// Eliminar un producto.
+const confirmDeleteProduct = async (req, res) => {
+    try {
+        const { data: product } = await productService.getProductById(
+            req.params.id,
+        );
+
+        return renderConfirmDelete(res, {
+            title: 'Eliminar producto',
+            message: '¿Está seguro que desea eliminar este producto?',
+            detail: product.name,
+            actionUrl: `/commerce/products/${req.params.id}/delete`,
+            cancelUrl: '/commerce/products',
+        });
+    } catch (error) {
+        return renderError(res, error, 'No fue posible cargar el producto.');
+    }
+};
+
 const deleteProduct = async (req, res) => {
     try {
-        await removeProduct(req.params.id);
-
-        req.session.flashSuccess =
-            'Producto eliminado correctamente.';
+        await productService.deleteProduct(req.params.id);
+        req.session.flashSuccess = 'Producto eliminado correctamente.';
     } catch (error) {
-        console.error('Error al eliminar producto:', error);
-
-        req.session.flashError =
-            error.data?.message ||
-            'No fue posible eliminar el producto.';
+        flashError(req, error, 'No fue posible eliminar el producto.');
     }
 
     return res.redirect('/commerce/products');
 };
 
 module.exports = {
-    showProducts,
-    showCreateProduct,
+    confirmDeleteProduct,
     createProduct,
-    showEditProduct,
-    updateProduct,
     deleteProduct,
+    showCreateProduct,
+    showEditProduct,
+    showProducts,
+    updateProduct,
 };

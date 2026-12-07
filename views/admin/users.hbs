@@ -75,6 +75,9 @@
                 <thead>
                     <tr>
                         <th scope="col">Usuario</th>
+                        {{#if isAdminList}}
+                            <th scope="col">Cédula</th>
+                        {{/if}}
                         <th scope="col">Contacto</th>
                         {{#if isCommerceList}}
                             <th scope="col">Horario</th>
@@ -104,6 +107,9 @@
                                     </div>
                                 </div>
                             </td>
+                            {{#if ../isAdminList}}
+                                <td>{{identityCard}}</td>
+                            {{/if}}
                             <td>
                                 <span class="d-block">{{email}}</span>
                                 <small class="text-secondary">{{phone}}</small>

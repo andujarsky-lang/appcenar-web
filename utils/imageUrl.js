@@ -18,6 +18,5 @@ const buildImageUrl = (image) => {
 };
 
 module.exports = {
-    apiOrigin,
     buildImageUrl,
 };

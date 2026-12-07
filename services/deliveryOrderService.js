@@ -1,27 +1,19 @@
 const { get, patch } = require('./apiService');
+const { withQuery } = require('./orderService');
 
-// Obtener las entregas asignadas al repartidor autenticado.
-const getDeliveryOrders = (params = {}) => {
-    const query = new URLSearchParams(params).toString();
+// Pedidos asignados al delivery autenticado.
+const getDeliveryOrders = () =>
+    get(withQuery('/orders/delivery', { page: 1, pageSize: 100 }));
 
-    return get(`/orders/delivery${query ? `?${query}` : ''}`);
-};
+const getDeliveryOrderById = (orderId) =>
+    get(`/orders/delivery/${encodeURIComponent(orderId)}`);
 
-// Obtener el detalle de una entrega.
-const getDeliveryOrderById = (orderId) => {
-    return get(`/orders/delivery/${encodeURIComponent(orderId)}`);
-};
-
-// Marcar una entrega como completada.
-const completeDeliveryOrder = (orderId) => {
-    return patch(
-        `/orders/${encodeURIComponent(orderId)}/complete`,
-        {}
-    );
-};
+// Solo el delivery asignado puede completar un pedido en proceso.
+const completeDeliveryOrder = (orderId) =>
+    patch(`/orders/${encodeURIComponent(orderId)}/complete`, {});
 
 module.exports = {
-    getDeliveryOrders,
-    getDeliveryOrderById,
     completeDeliveryOrder,
+    getDeliveryOrderById,
+    getDeliveryOrders,
 };

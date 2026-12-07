@@ -26,8 +26,21 @@ const required = (name) => {
     return value;
 };
 
+// En Railway la app queda detrás de un proxy HTTPS.
+const isRailway = Boolean(
+    process.env.RAILWAY_ENVIRONMENT_NAME || process.env.RAILWAY_ENVIRONMENT
+);
+const trustProxy = process.env.TRUST_PROXY?.trim()
+    ? Number(process.env.TRUST_PROXY)
+    : Number(isRailway);
+
+if (!Number.isInteger(trustProxy) || trustProxy < 0 || trustProxy > 5) {
+    throw new Error('TRUST_PROXY must be an integer between 0 and 5.');
+}
+
 const config = Object.freeze({
     environment,
+    trustProxy,
     port: Number(process.env.PORT || 3000),
     apiBaseUrl: (process.env.API_BASE_URL || 'http://localhost:3000/api').replace(/\/+$/, ''),
     sessionSecret: required('SESSION_SECRET'),
