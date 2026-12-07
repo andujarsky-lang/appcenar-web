@@ -1,6 +1,13 @@
 const escapeRegex = (value) =>
     String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+// Búsqueda "contiene", sin distinguir mayúsculas; null si está vacía.
+const searchRegex = (search) => {
+    const value = String(search || '').trim();
+
+    return value ? new RegExp(escapeRegex(value), 'i') : null;
+};
+
 const adminListQuery = (query = {}) => {
     const requestedPage = Number(query.page);
     const requestedPageSize = Number(query.pageSize);
@@ -63,4 +70,5 @@ module.exports = {
     adminListQuery,
     escapeRegex,
     paginationView,
+    searchRegex,
 };

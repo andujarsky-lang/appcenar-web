@@ -1,39 +1,26 @@
 const { get, post, del } = require('./apiService');
 
-// Obtener los comercios favoritos del cliente.
-// Se omiten los parámetros vacíos para no enviar valores en blanco al API.
+// Comercios favoritos del cliente (se omiten los parámetros vacíos).
 const getFavorites = (params = {}) => {
-    const query = new URLSearchParams();
+    const query = new URLSearchParams(
+        Object.entries(params).filter(
+            ([, value]) =>
+                value !== undefined &&
+                value !== null &&
+                String(value).trim() !== '',
+        ),
+    ).toString();
 
-    Object.entries(params).forEach(([key, value]) => {
-        if (value === undefined || value === null) {
-            return;
-        }
-
-        if (String(value).trim() === '') {
-            return;
-        }
-
-        query.set(key, value);
-    });
-
-    const queryString = query.toString();
-
-    return get(`/favorites${queryString ? `?${queryString}` : ''}`);
+    return get(`/favorites${query ? `?${query}` : ''}`);
 };
 
-// Agregar un comercio a favoritos.
-const addFavorite = (commerceId) => {
-    return post('/favorites', { commerceId });
-};
+const addFavorite = (commerceId) => post('/favorites', { commerceId });
 
-// Eliminar un comercio de favoritos.
-const removeFavorite = (commerceId) => {
-    return del(`/favorites/${encodeURIComponent(commerceId)}`);
-};
+const removeFavorite = (commerceId) =>
+    del(`/favorites/${encodeURIComponent(commerceId)}`);
 
 module.exports = {
-    getFavorites,
     addFavorite,
+    getFavorites,
     removeFavorite,
 };

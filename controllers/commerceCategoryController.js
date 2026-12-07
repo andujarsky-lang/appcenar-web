@@ -1,140 +1,123 @@
-const {
-    getCategories,
-    getCategoryById,
-    createCategory: saveCategory,
-    updateCategory: saveCategoryChanges,
-    deleteCategory: removeCategory,
-} = require('../services/categoryService');
+const categoryService = require('../services/categoryService');
+const { renderConfirmDelete } = require('../utils/confirmDelete');
+const { flashError, renderError } = require('../utils/errorView');
 
-// Mostrar las categorías del comercio.
+const renderCategoryForm = (res, { category, formAction, error, status = 200 }) =>
+    res.status(status).render('commerce/category-form', {
+        title: category.id ? 'Editar categoría' : 'Crear categoría',
+        category,
+        formAction,
+        submitText: category.id ? 'Guardar cambios' : 'Crear categoría',
+        error,
+    });
+
+// Vuelve a mostrar el formulario cuando falla la validación.
+const renderCategoryFormError = (req, res, message) =>
+    renderCategoryForm(res, {
+        category: { ...req.body, id: req.params.id },
+        formAction: req.params.id
+            ? `/commerce/categories/${req.params.id}`
+            : '/commerce/categories',
+        error: message,
+        status: 400,
+    });
+
 const showCategories = async (req, res) => {
     try {
-        const response = await getCategories();
+        const response = await categoryService.getCategories();
 
         return res.render('commerce/categories', {
             title: 'Categorías del comercio',
             categories: response.data || [],
         });
     } catch (error) {
-        console.error('Error al cargar categorías:', error);
-
-        return res.status(error.status || 500).render('error', {
-            title: 'Error',
-            message:
-                error.data?.message ||
-                'No fue posible cargar las categorías.',
-        });
+        return renderError(res, error, 'No fue posible cargar las categorías.');
     }
 };
 
-// Mostrar el formulario para crear una categoría.
-const showCreateCategory = (req, res) => {
-    return res.render('commerce/category-form', {
-        title: 'Crear categoría',
+const showCreateCategory = (req, res) =>
+    renderCategoryForm(res, {
         category: {},
         formAction: '/commerce/categories',
-        submitText: 'Crear categoría',
     });
-};
 
-// Crear una categoría.
 const createCategory = async (req, res) => {
     try {
-        const categoryData = {
-            name: req.body.name,
-            description: req.body.description,
-        };
-
-        await saveCategory(categoryData);
-
-        req.session.flashSuccess =
-            'Categoría creada correctamente.';
+        await categoryService.createCategory(req.body);
+        req.session.flashSuccess = 'Categoría creada correctamente.';
 
         return res.redirect('/commerce/categories');
     } catch (error) {
-        console.error('Error al crear categoría:', error);
-
-        req.session.flashError =
-            error.data?.message ||
-            'No fue posible crear la categoría.';
+        flashError(req, error, 'No fue posible crear la categoría.');
 
         return res.redirect('/commerce/categories/new');
     }
 };
 
-// Mostrar el formulario para editar una categoría.
 const showEditCategory = async (req, res) => {
     try {
-        const response = await getCategoryById(req.params.id);
+        const { data: category } = await categoryService.getCategoryById(
+            req.params.id,
+        );
 
-        return res.render('commerce/category-form', {
-            title: 'Editar categoría',
-            category: response.data,
+        return renderCategoryForm(res, {
+            category,
             formAction: `/commerce/categories/${req.params.id}`,
-            submitText: 'Guardar cambios',
         });
     } catch (error) {
-        console.error('Error al consultar categoría:', error);
-
-        return res.status(error.status || 500).render('error', {
-            title: 'Error',
-            message:
-                error.data?.message ||
-                'No fue posible cargar la categoría.',
-        });
+        return renderError(res, error, 'No fue posible cargar la categoría.');
     }
 };
 
-// Actualizar una categoría.
 const updateCategory = async (req, res) => {
     try {
-        const categoryData = {
-            name: req.body.name,
-            description: req.body.description,
-        };
-
-        await saveCategoryChanges(req.params.id, categoryData);
-
-        req.session.flashSuccess =
-            'Categoría actualizada correctamente.';
+        await categoryService.updateCategory(req.params.id, req.body);
+        req.session.flashSuccess = 'Categoría actualizada correctamente.';
 
         return res.redirect('/commerce/categories');
     } catch (error) {
-        console.error('Error al actualizar categoría:', error);
+        flashError(req, error, 'No fue posible actualizar la categoría.');
 
-        req.session.flashError =
-            error.data?.message ||
-            'No fue posible actualizar la categoría.';
-
-        return res.redirect(
-            `/commerce/categories/${req.params.id}/edit`
-        );
+        return res.redirect(`/commerce/categories/${req.params.id}/edit`);
     }
 };
 
-// Eliminar una categoría.
+const confirmDeleteCategory = async (req, res) => {
+    try {
+        const { data: category } = await categoryService.getCategoryById(
+            req.params.id,
+        );
+
+        return renderConfirmDelete(res, {
+            title: 'Eliminar categoría',
+            message: '¿Está seguro que desea eliminar esta categoría?',
+            detail: category.name,
+            actionUrl: `/commerce/categories/${req.params.id}/delete`,
+            cancelUrl: '/commerce/categories',
+        });
+    } catch (error) {
+        return renderError(res, error, 'No fue posible cargar la categoría.');
+    }
+};
+
 const deleteCategory = async (req, res) => {
     try {
-        await removeCategory(req.params.id);
-
-        req.session.flashSuccess =
-            'Categoría eliminada correctamente.';
+        await categoryService.deleteCategory(req.params.id);
+        req.session.flashSuccess = 'Categoría eliminada correctamente.';
     } catch (error) {
-        console.error('Error al eliminar categoría:', error);
-
-        req.session.flashError =
-            error.data?.message ||
-            'No fue posible eliminar la categoría.';
+        flashError(req, error, 'No fue posible eliminar la categoría.');
     }
 
     return res.redirect('/commerce/categories');
 };
 
 module.exports = {
+    confirmDeleteCategory,
+    createCategory,
+    deleteCategory,
+    renderCategoryFormError,
     showCategories,
     showCreateCategory,
-    createCategory,
     showEditCategory,
     updateCategory,
-    deleteCategory,
 };

@@ -95,3 +95,34 @@ main {
 .fav-heart--on {
     color: #dc3545;
 }
+
+/* Iconos de tipos de comercio y logos de comercios */
+.commerce-type-icon,
+.commerce-logo {
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: 12px;
+    flex-shrink: 0;
+}
+
+.commerce-logo-sm {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 10px;
+    flex-shrink: 0;
+}
+
+.product-thumb {
+    width: 56px;
+    height: 56px;
+    object-fit: cover;
+    border-radius: 8px;
+    flex-shrink: 0;
+}
+
+.order-card-sticky {
+    position: sticky;
+    top: 1rem;
+}

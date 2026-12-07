@@ -1,27 +1,33 @@
-﻿const { get, patch } = require('./apiService');
+const { get, patch } = require('./apiService');
 
-// Obtener los pedidos del comercio autenticado.
-const getCommerceOrders = (params = {}) => {
+const withQuery = (path, params = {}) => {
     const query = new URLSearchParams(params).toString();
 
-    return get(`/orders/commerce${query ? `?${query}` : ''}`);
+    return `${path}${query ? `?${query}` : ''}`;
 };
 
-// Obtener los detalles de un pedido del comercio.
-const getCommerceOrderById = (orderId) => {
-    return get(`/orders/commerce/${encodeURIComponent(orderId)}`);
-};
-
-// Solicitar la asignación automática de un repartidor.
-const assignDelivery = (orderId) => {
-    return patch(
-        `/orders/${encodeURIComponent(orderId)}/assign-delivery`,
-        {}
+// Pedidos del comercio autenticado, del más reciente al más antiguo.
+const getCommerceOrders = (params = {}) =>
+    get(
+        withQuery('/orders/commerce', {
+            page: 1,
+            pageSize: 100,
+            sortBy: 'createdAt',
+            sortDirection: 'desc',
+            ...params,
+        }),
     );
-};
+
+const getCommerceOrderById = (orderId) =>
+    get(`/orders/commerce/${encodeURIComponent(orderId)}`);
+
+// Asignación automática del primer delivery disponible.
+const assignDelivery = (orderId) =>
+    patch(`/orders/${encodeURIComponent(orderId)}/assign-delivery`, {});
 
 module.exports = {
-    getCommerceOrders,
-    getCommerceOrderById,
     assignDelivery,
+    getCommerceOrderById,
+    getCommerceOrders,
+    withQuery,
 };

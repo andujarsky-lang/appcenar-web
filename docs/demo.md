@@ -41,7 +41,7 @@ por defecto e ITBIS). No tiene usuarios demo.
 1. Copia `.env.example` a `.env` y completa los valores. Para la demo local:
 
    ```text
-   PORT=3001
+   PORT=3003
    API_BASE_URL=http://localhost:3000/api
    MONGODB_DB_NAME=appcenar_development
    ```
@@ -52,7 +52,7 @@ por defecto e ITBIS). No tiene usuarios demo.
    npm start
    ```
 
-   La web queda en `http://localhost:3001`.
+   La web queda en `http://localhost:3003`.
 
 ## 3. Cuentas demo
 
@@ -83,9 +83,11 @@ Datos demo principales:
 
 1. Inicia sesión con `demo.client`.
 2. En el inicio, entra a **Restaurant** y abre **Sabor Criollo**.
-3. Agrega productos al carrito y abre **Mi carrito**.
-4. Continúa al checkout, selecciona la dirección **Home** y confirma el pedido.
-5. Muestra el detalle del pedido y el historial en **Mis pedidos**.
+3. Agrega productos: aparecen en la tarjeta **Mi pedido** junto al catálogo
+   (una unidad de cada producto, con su subtotal).
+4. Pulsa **Continuar**, selecciona la dirección **Home** (se habilita
+   **Pedir**) y confirma: el pedido queda Pendiente y vuelves al inicio.
+5. Muestra el historial en **Mis pedidos** y el detalle del pedido.
 6. Vuelve al comercio y muestra el corazón de favoritos:
    - quitar de favoritos,
    - volver a agregar,
@@ -118,7 +120,7 @@ Datos demo principales:
 
 - [ ] `npm run demo:prepare` termina con `Demo readiness: READY`.
 - [ ] API en `http://localhost:3000/api/health`.
-- [ ] Web en `http://localhost:3001/login`.
+- [ ] Web en `http://localhost:3003/login`.
 - [ ] Las cuatro cuentas inician sesión.
 - [ ] `demo.delivery` aparece como `available` en la salida de
       `demo:prepare`.

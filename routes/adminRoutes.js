@@ -1,9 +1,10 @@
 const express = require('express');
-const { body, param } = require('express-validator');
-const mongoose = require('mongoose');
+const { USER_ROLES } = require('../constants/domain');
 const {
+    confirmDeleteCommerceType,
     createCommerceType,
     deleteCommerceType,
+    renderCommerceTypeFormError,
     showCommerceTypes,
     showCreateCommerceType,
     showEditCommerceType,
@@ -11,184 +12,116 @@ const {
 } = require('../controllers/adminCommerceTypeController');
 const {
     createAdmin,
+    renderAdminFormError,
+    renderConfigurationFormError,
     showAdmins,
     showClients,
     showCommerces,
-    showDashboard,
     showConfiguration,
     showCreateAdmin,
+    showDashboard,
     showDeliveries,
     showEditAdmin,
+    showEditConfiguration,
     updateAdmin,
     updateItbis,
     updateUserStatus,
 } = require('../controllers/adminController');
+const { requireRole } = require('../middlewares/authMiddleware');
+const { uploadCommerceTypeIcon } = require('../middlewares/uploadMiddleware');
 const {
-    requireActiveRole,
-} = require('../middlewares/authMiddleware');
-const {
-    uploadCommerceTypeIcon,
-} = require('../middlewares/uploadMiddleware');
-const {
+    validateForm,
     validateRequest,
 } = require('../middlewares/validationMiddleware');
+const validators = require('../validators/adminValidators');
 
 const router = express.Router();
 
-router.use(requireActiveRole('Admin'));
+router.use(requireRole(USER_ROLES.ADMIN));
 
+// Dashboard y configuración (ITBIS).
 router.get('/dashboard', showDashboard);
 router.get('/configuration', showConfiguration);
+router.get('/configuration/edit', showEditConfiguration);
 router.post(
     '/configuration/itbis',
-    [
-        body('value')
-            .isFloat({ min: 0, max: 100 })
-            .withMessage('El ITBIS debe ser un número entre 0 y 100.'),
-    ],
-    validateRequest,
+    validators.itbis,
+    validateForm(renderConfigurationFormError),
     updateItbis,
 );
-const commerceTypeValidation = [
-    body('name')
-        .trim()
-        .isLength({ min: 2, max: 100 })
-        .withMessage('El nombre debe tener entre 2 y 100 caracteres.'),
-    body('description')
-        .optional({ values: 'falsy' })
-        .trim()
-        .isLength({ max: 500 })
-        .withMessage('La descripción no puede superar 500 caracteres.'),
-];
 
+// Mantenimiento de tipos de comercio.
 router.get('/commerce-types', showCommerceTypes);
 router.get('/commerce-types/new', showCreateCommerceType);
 router.post(
     '/commerce-types',
     uploadCommerceTypeIcon,
-    [
-        ...commerceTypeValidation,
-        body('icon').custom((value, { req }) => {
-            if (!req.file) {
-                throw new Error(
-                    'Selecciona un icono para el tipo de comercio.',
-                );
-            }
-
-            return true;
-        }),
-    ],
-    validateRequest,
+    validators.createCommerceType,
+    validateForm(renderCommerceTypeFormError),
     createCommerceType,
 );
 router.get(
     '/commerce-types/:id/edit',
-    [
-        param('id')
-            .custom((value) => mongoose.isValidObjectId(value))
-            .withMessage('El identificador del tipo de comercio no es válido.'),
-    ],
+    validators.commerceTypeId,
     validateRequest,
     showEditCommerceType,
 );
 router.post(
     '/commerce-types/:id',
-    uploadCommerceTypeIcon,
-    [
-        param('id')
-            .custom((value) => mongoose.isValidObjectId(value))
-            .withMessage('El identificador del tipo de comercio no es válido.'),
-        ...commerceTypeValidation,
-    ],
+    validators.commerceTypeId,
     validateRequest,
+    uploadCommerceTypeIcon,
+    validators.updateCommerceType,
+    validateForm(renderCommerceTypeFormError),
     updateCommerceType,
+);
+router.get(
+    '/commerce-types/:id/delete',
+    validators.commerceTypeId,
+    validateRequest,
+    confirmDeleteCommerceType,
 );
 router.post(
     '/commerce-types/:id/delete',
-    [
-        param('id')
-            .custom((value) => mongoose.isValidObjectId(value))
-            .withMessage('El identificador del tipo de comercio no es válido.'),
-        body('confirmName')
-            .trim()
-            .notEmpty()
-            .withMessage('Escribe el nombre del tipo de comercio.'),
-    ],
+    validators.commerceTypeId,
     validateRequest,
     deleteCommerceType,
 );
 
+// Listados de usuarios y cambio de estado.
 router.get('/users/clients', showClients);
 router.get('/users/deliveries', showDeliveries);
 router.get('/users/commerces', showCommerces);
 router.get('/users/admins', showAdmins);
+router.post(
+    '/users/:id/status',
+    validators.userId,
+    validators.userStatus,
+    validateRequest,
+    updateUserStatus,
+);
+
+// Mantenimiento de administradores.
 router.get('/users/admins/new', showCreateAdmin);
 router.post(
     '/users/admins',
-    [
-        body('firstName').trim().isLength({ min: 2, max: 60 }),
-        body('lastName').trim().isLength({ min: 2, max: 60 }),
-        body('userName')
-            .trim()
-            .matches(/^[a-z0-9._-]+$/i)
-            .isLength({ min: 3, max: 50 }),
-        body('email').trim().isEmail().normalizeEmail(),
-        body('phone').trim().isLength({ min: 7, max: 20 }),
-        body('password').isLength({ min: 8, max: 72 }),
-        body('confirmPassword').custom(
-            (value, { req }) => value === req.body.password,
-        ),
-    ],
-    validateRequest,
+    validators.createAdmin,
+    validateForm(renderAdminFormError),
     createAdmin,
 );
 router.get(
     '/users/admins/:id/edit',
-    [
-        param('id')
-            .custom((value) => mongoose.isValidObjectId(value))
-            .withMessage('El identificador del administrador no es válido.'),
-    ],
+    validators.adminId,
     validateRequest,
     showEditAdmin,
 );
 router.post(
     '/users/admins/:id',
-    [
-        param('id')
-            .custom((value) => mongoose.isValidObjectId(value))
-            .withMessage('El identificador del administrador no es válido.'),
-        body('firstName').trim().isLength({ min: 2, max: 60 }),
-        body('lastName').trim().isLength({ min: 2, max: 60 }),
-        body('userName')
-            .trim()
-            .matches(/^[a-z0-9._-]+$/i)
-            .isLength({ min: 3, max: 50 }),
-        body('email').trim().isEmail().normalizeEmail(),
-        body('phone').trim().isLength({ min: 7, max: 20 }),
-        body('password')
-            .optional({ values: 'falsy' })
-            .isLength({ min: 8, max: 72 }),
-        body('confirmPassword').custom((value, { req }) => {
-            if (!req.body.password) return true;
-            return value === req.body.password;
-        }),
-    ],
+    validators.adminId,
     validateRequest,
+    validators.updateAdmin,
+    validateForm(renderAdminFormError),
     updateAdmin,
-);
-router.post(
-    '/users/:id/status',
-    [
-        param('id')
-            .custom((value) => mongoose.isValidObjectId(value))
-            .withMessage('El identificador del usuario no es válido.'),
-        body('isActive')
-            .isIn(['true', 'false'])
-            .withMessage('El estado solicitado no es válido.'),
-    ],
-    validateRequest,
-    updateUserStatus,
 );
 
 module.exports = router;

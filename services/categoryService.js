@@ -1,39 +1,37 @@
 const { get, post, put, del } = require('./apiService');
+const { withQuery } = require('./orderService');
 
-// Obtener las categorías del comercio autenticado.
-const getCategories = (params = {}) => {
-    const query = new URLSearchParams(params).toString();
+const categoryBody = (data) => ({
+    name: data.name,
+    description: data.description,
+});
 
-    return get(`/categories${query ? `?${query}` : ''}`);
-};
-
-// Obtener una categoría por su ID.
-const getCategoryById = (categoryId) => {
-    return get(`/categories/${encodeURIComponent(categoryId)}`);
-};
-
-// Crear una categoría.
-const createCategory = (categoryData) => {
-    return post('/categories', categoryData);
-};
-
-// Actualizar una categoría.
-const updateCategory = (categoryId, categoryData) => {
-    return put(
-        `/categories/${encodeURIComponent(categoryId)}`,
-        categoryData
+// Categorías del comercio autenticado, ordenadas por nombre.
+const getCategories = () =>
+    get(
+        withQuery('/categories', {
+            page: 1,
+            pageSize: 100,
+            sortBy: 'name',
+            sortDirection: 'asc',
+        }),
     );
-};
 
-// Eliminar una categoría.
-const deleteCategory = (categoryId) => {
-    return del(`/categories/${encodeURIComponent(categoryId)}`);
-};
+const getCategoryById = (categoryId) =>
+    get(`/categories/${encodeURIComponent(categoryId)}`);
+
+const createCategory = (data) => post('/categories', categoryBody(data));
+
+const updateCategory = (categoryId, data) =>
+    put(`/categories/${encodeURIComponent(categoryId)}`, categoryBody(data));
+
+const deleteCategory = (categoryId) =>
+    del(`/categories/${encodeURIComponent(categoryId)}`);
 
 module.exports = {
+    createCategory,
+    deleteCategory,
     getCategories,
     getCategoryById,
-    createCategory,
     updateCategory,
-    deleteCategory,
 };

@@ -1,39 +1,46 @@
-﻿const { get, post, put, del } = require('./apiService');
+const { toFormData } = require('../utils/formData');
+const { get, post, put, del } = require('./apiService');
+const { withQuery } = require('./orderService');
 
-// Obtener los productos del comercio autenticado.
-const getProducts = (params = {}) => {
-    const query = new URLSearchParams(params).toString();
+const PRODUCT_FIELDS = ['name', 'description', 'price', 'categoryId'];
 
-    return get(`/products${query ? `?${query}` : ''}`);
-};
-
-// Obtener un producto por su ID.
-const getProductById = (productId) => {
-    return get(`/products/${encodeURIComponent(productId)}`);
-};
-
-// Crear un producto.
-const createProduct = (productData) => {
-    return post('/products', productData);
-};
-
-// Actualizar un producto.
-const updateProduct = (productId, productData) => {
-    return put(
-        `/products/${encodeURIComponent(productId)}`,
-        productData
+const productForm = (data, imageFile) =>
+    toFormData(
+        Object.fromEntries(PRODUCT_FIELDS.map((field) => [field, data[field]])),
+        { image: imageFile },
     );
-};
 
-// Eliminar un producto.
-const deleteProduct = (productId) => {
-    return del(`/products/${encodeURIComponent(productId)}`);
-};
+// Productos del comercio autenticado, del más reciente al más antiguo.
+const getProducts = () =>
+    get(
+        withQuery('/products', {
+            page: 1,
+            pageSize: 100,
+            sortBy: 'createdAt',
+            sortDirection: 'desc',
+        }),
+    );
+
+const getProductById = (productId) =>
+    get(`/products/${encodeURIComponent(productId)}`);
+
+const createProduct = (data, imageFile) =>
+    post('/products', productForm(data, imageFile));
+
+// En edición la imagen es opcional.
+const updateProduct = (productId, data, imageFile) =>
+    put(
+        `/products/${encodeURIComponent(productId)}`,
+        productForm(data, imageFile),
+    );
+
+const deleteProduct = (productId) =>
+    del(`/products/${encodeURIComponent(productId)}`);
 
 module.exports = {
-    getProducts,
-    getProductById,
     createProduct,
-    updateProduct,
     deleteProduct,
+    getProductById,
+    getProducts,
+    updateProduct,
 };

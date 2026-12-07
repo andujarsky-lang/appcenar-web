@@ -1,5 +1,6 @@
 const config = require('../config/environment');
 const { getAuthToken } = require('./requestContext');
+const { buildApiErrorMessage } = require('../utils/apiErrorMessage');
 
 const request = async (endpoint, options = {}) => {
     const url = `${config.apiBaseUrl}${endpoint}`;
@@ -33,6 +34,12 @@ const request = async (endpoint, options = {}) => {
             : await response.text();
 
         if (!response.ok) {
+            if (data && typeof data === 'object') {
+                // Conservar el mensaje original y exponer uno en español.
+                data.originalMessage = data.message;
+                data.message = buildApiErrorMessage(data);
+            }
+
             const error = new Error(
                 data?.message || 'Error al comunicarse con el servidor.'
             );

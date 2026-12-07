@@ -1,61 +1,31 @@
-const {
-    getDeliveryOrders,
-} = require('../services/deliveryOrderService');
+const { ORDER_STATUSES } = require('../constants/domain');
+const { toDeliveryOrderView } = require('../presenters/orderPresenter');
+const { getDeliveryOrders } = require('../services/deliveryOrderService');
+const { renderError } = require('../utils/errorView');
+
+const countByStatus = (orders, status) =>
+    orders.filter((order) => order.status === status).length;
 
 const showDeliveryDashboard = async (req, res) => {
     try {
-        const response = await getDeliveryOrders({
-            page: 1,
-            pageSize: 100,
-        });
-
+        const response = await getDeliveryOrders();
         const orders = response.data || [];
-
-        const activeOrders = orders.filter(
-            order => order.status === 'InProgress'
-        );
-
-        const completedOrders = orders.filter(
-            order => order.status === 'Completed'
-        );
-
-        const formattedOrders = orders.map(order => ({
-            ...order,
-            statusLabel: order.status === 'InProgress'
-                ? 'En camino'
-                : order.status === 'Completed'
-                    ? 'Completada'
-                    : order.status,
-            statusClass: order.status === 'InProgress'
-                ? 'warning'
-                : order.status === 'Completed'
-                    ? 'success'
-                    : 'secondary',
-            formattedTotal: new Intl.NumberFormat('es-DO', {
-                style: 'currency',
-                currency: 'DOP',
-            }).format(order.total),
-            formattedDate: new Date(order.createdAt).toLocaleDateString(
-                'es-DO'
-            ),
-        }));
+        const activeOrders = countByStatus(orders, ORDER_STATUSES.IN_PROGRESS);
 
         return res.render('delivery/dashboard', {
             title: 'Panel de repartidor',
-            orders: formattedOrders,
-            activeOrders: activeOrders.length,
-            completedOrders: completedOrders.length,
+            orders: orders.map(toDeliveryOrderView),
+            activeOrders,
+            completedOrders: countByStatus(orders, ORDER_STATUSES.COMPLETED),
             totalOrders: orders.length,
-            hasActiveOrders: activeOrders.length > 0,
+            hasActiveOrders: activeOrders > 0,
         });
-
     } catch (error) {
-        console.error('Error al cargar el panel de delivery:', error);
-
-        return res.status(error.status || 500).render('error', {
-            title: 'Error',
-            message: 'No fue posible cargar el panel del repartidor.',
-        });
+        return renderError(
+            res,
+            error,
+            'No fue posible cargar el panel del repartidor.',
+        );
     }
 };
 

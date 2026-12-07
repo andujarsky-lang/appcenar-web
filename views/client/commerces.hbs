@@ -1,7 +1,9 @@
 <div class="container py-5">
 
+    {{> alerts}}
+
     <div class="mb-4">
-        <a href="/client/home" class="text-decoration-none">
+        <a href="/client/home" class="btn btn-outline-secondary">
             ← Volver al inicio
         </a>
 
@@ -31,8 +33,7 @@
                 </div>
 
                 <div class="col-md-2">
-                    <button type="submit"
-                            class="btn btn-primary w-100">
+                    <button type="submit" class="btn btn-primary w-100">
                         Buscar
                     </button>
                 </div>
@@ -41,13 +42,9 @@
         </div>
     </div>
 
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="h4 fw-bold">Comercios disponibles</h2>
-
-        <span class="badge bg-primary">
-            {{totalCommerces}} comercios
-        </span>
-    </div>
+    <p class="fw-semibold mb-3">
+        {{totalCommerces}} comercio(s) de tipo {{commerceType.name}}
+    </p>
 
     <div class="row g-4">
 
@@ -55,68 +52,50 @@
 
             <div class="col-md-6 col-lg-4">
                 <div class="card h-100 shadow-sm border-0">
-
                     <div class="card-body p-4 d-flex flex-column">
 
-                        <div class="d-flex justify-content-between align-items-start gap-2">
-                            <h3 class="h5 fw-bold mb-0">
-                                {{name}}
+                        <div class="d-flex align-items-start gap-3 mb-3">
+                            <a href="/client/commerces/{{_id}}/products">
+                                {{#if logoUrl}}
+                                    <img src="{{logoUrl}}" alt="Logo de {{name}}" class="commerce-logo">
+                                {{/if}}
+                            </a>
+
+                            <h3 class="h5 fw-bold mb-0 flex-grow-1">
+                                <a href="/client/commerces/{{_id}}/products"
+                                   class="text-decoration-none text-reset">
+                                    {{name}}
+                                </a>
                             </h3>
 
-                            {{#if isFavorite}}
-                                <form
-                                    action="/client/favorites/{{_id}}/remove"
-                                    method="POST"
-                                    class="flex-shrink-0"
+                            <form
+                                action="/client/favorites/{{_id}}{{#if isFavorite}}/remove{{/if}}"
+                                method="POST"
+                                class="flex-shrink-0"
+                            >
+                                <input
+                                    type="hidden"
+                                    name="returnTo"
+                                    value="/client/commerce-types/{{../commerceType._id}}{{#if ../search}}?search={{../search}}{{/if}}"
                                 >
-                                    <input
-                                        type="hidden"
-                                        name="returnTo"
-                                        value="/client/commerce-types/{{../commerceType._id}}{{#if ../search}}?search={{../search}}{{/if}}"
-                                    >
-                                    <button
-                                        type="submit"
-                                        class="fav-heart fav-heart--on"
-                                        title="Quitar de favoritos"
-                                        aria-label="Quitar {{name}} de favoritos"
-                                    >
-                                        ♥
-                                    </button>
-                                </form>
-                            {{else}}
-                                <form
-                                    action="/client/favorites/{{_id}}"
-                                    method="POST"
-                                    class="flex-shrink-0"
-                                >
-                                    <input
-                                        type="hidden"
-                                        name="returnTo"
-                                        value="/client/commerce-types/{{../commerceType._id}}{{#if ../search}}?search={{../search}}{{/if}}"
-                                    >
-                                    <button
-                                        type="submit"
-                                        class="fav-heart"
-                                        title="Agregar a favoritos"
-                                        aria-label="Agregar {{name}} a favoritos"
-                                    >
-                                        ♡
-                                    </button>
-                                </form>
-                            {{/if}}
+                                {{#if isFavorite}}
+                                    <button type="submit" class="fav-heart fav-heart--on"
+                                            title="Quitar de favoritos"
+                                            aria-label="Quitar {{name}} de favoritos">♥</button>
+                                {{else}}
+                                    <button type="submit" class="fav-heart"
+                                            title="Marcar como favorito"
+                                            aria-label="Marcar {{name}} como favorito">♡</button>
+                                {{/if}}
+                            </form>
                         </div>
 
-                        <p class="text-secondary">
-                            {{description}}
-                        </p>
+                        {{#if description}}
+                            <p class="text-secondary">{{description}}</p>
+                        {{/if}}
 
-                        <p class="mb-1">
-                            <strong>Teléfono:</strong> {{phone}}
-                        </p>
-
-                        <p class="mb-3">
-                            <strong>Horario:</strong>
-                            {{openingTime}} - {{closingTime}}
+                        <p class="mb-3 small text-secondary">
+                            Horario: {{openingTime}} - {{closingTime}}
                         </p>
 
                         <a href="/client/commerces/{{_id}}/products"
@@ -124,48 +103,7 @@
                             Ver productos
                         </a>
 
-{{#if isFavorite}}
-
-    <form
-        action="/client/favorites/{{_id}}/remove"
-        method="POST"
-    >
-        <button
-            type="submit"
-            class="btn btn-outline-danger w-100 mt-2"
-        >
-            Quitar de favoritos
-        </button>
-        <input
-    type="hidden"
-    name="returnTo"
-    value="/client/commerce-types/{{../commerceType._id}}"
->
-    </form>
-
-{{else}}
-
-    <form
-        action="/client/favorites/{{_id}}"
-        method="POST"
-    >
-        <button
-            type="submit"
-            class="btn btn-outline-primary w-100 mt-2"
-        >
-            Agregar a favoritos
-        </button>
-
-        <input
-    type="hidden"
-    name="returnTo"
-    value="/client/commerce-types/{{../commerceType._id}}{{#if ../search}}?search={{../search}}{{/if}}"
->
-    </form>
-
-{{/if}}
                     </div>
-
                 </div>
             </div>
 

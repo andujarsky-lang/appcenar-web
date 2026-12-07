@@ -1,14 +1,10 @@
 const bcrypt = require('bcryptjs');
 
-const hashPassword = async (password) => {
-  return bcrypt.hash(password, 12);
-};
+const BCRYPT_ROUNDS = 12;
 
-const comparePassword = async (password, passwordHash) => {
-  return bcrypt.compare(password, passwordHash);
-};
+// Las contraseñas se guardan siempre como hash bcrypt.
+const hashPassword = (password) => bcrypt.hash(password, BCRYPT_ROUNDS);
 
 module.exports = {
-  hashPassword,
-  comparePassword,
+    hashPassword,
 };

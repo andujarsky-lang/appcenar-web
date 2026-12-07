@@ -1,94 +1,58 @@
 <div class="container py-5">
 
+    {{> alerts}}
+
     <div class="mb-4">
-        <a href="/client/home" class="text-decoration-none">
+        <a href="/client/home" class="btn btn-outline-secondary">
             ← Volver al inicio
         </a>
 
         <h1 class="display-5 fw-bold mt-3">Mis pedidos</h1>
 
         <p class="text-secondary">
-            Consulta tus compras y el estado de cada pedido.
+            Consulta tus pedidos y el estado de cada uno.
         </p>
     </div>
 
-    {{#if orders.length}}
+    <div class="row g-3">
 
-        <div class="row g-4">
+        {{#each orders}}
 
-            {{#each orders}}
+            <div class="col-12">
+                <a href="/client/orders/{{id}}" class="card shadow-sm border-0 text-decoration-none text-reset">
+                    <div class="card-body p-4 d-flex align-items-center gap-3 flex-wrap">
 
-                <div class="col-12">
+                        {{#if commerce.logoUrl}}
+                            <img src="{{commerce.logoUrl}}" alt="Logo de {{commerce.name}}" class="commerce-logo">
+                        {{/if}}
 
-                    <div class="card shadow-sm border-0">
-                        <div class="card-body p-4">
-
-                            <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
-
-                                <div>
-                                    <h2 class="h5 fw-bold">
-                                        Pedido #{{_id}}
-                                    </h2>
-
-                                    <p class="text-secondary mb-1">
-                                        Comercio: {{commerce.name}}
-                                    </p>
-
-                                    <p class="text-secondary mb-0">
-                                        Fecha: {{createdAt}}
-                                    </p>
-                                </div>
-
-                                <div class="text-end">
-                                    <span class="badge bg-primary">
-                                        {{status}}
-                                    </span>
-
-                                    <p class="fw-bold fs-5 mt-2 mb-0">
-                                        RD$ {{total}}
-                                    </p>
-                                </div>
-
-                            </div>
-
-                            <hr>
-
-                            <div class="d-flex justify-content-between align-items-center">
-                                <span class="text-secondary">
-                                    Productos: {{items.length}}
-                                </span>
-
-                                <a
-                                    href="/client/orders/{{_id}}"
-                                    class="btn btn-outline-primary"
-                                >
-                                    Ver detalle
-                                </a>
-                            </div>
-
+                        <div class="flex-grow-1">
+                            <h2 class="h5 fw-bold mb-1">{{commerce.name}}</h2>
+                            <p class="text-secondary mb-0">{{formattedDate}}</p>
+                            <p class="text-secondary mb-0">Productos: {{productCount}}</p>
                         </div>
+
+                        <div class="text-end">
+                            <span class="badge {{statusClass}}">{{statusLabel}}</span>
+                            <p class="fw-bold fs-5 mt-2 mb-0">{{formattedTotal}}</p>
+                        </div>
+
                     </div>
+                </a>
+            </div>
 
+        {{else}}
+
+            <div class="col-12">
+                <div class="alert alert-info">
+                    <h2 class="h5 fw-bold">Todavía no tienes pedidos.</h2>
+                    <p class="mb-3">Cuando realices tu primer pedido, aparecerá aquí.</p>
+                    <a href="/client/home" class="btn btn-primary">Explorar comercios</a>
                 </div>
+            </div>
 
-            {{/each}}
+        {{/each}}
 
-        </div>
-
-    {{else}}
-
-        <div class="alert alert-info">
-            <h2 class="h5 fw-bold">Todavía no tienes pedidos.</h2>
-
-            <p class="mb-3">
-                Cuando realices tu primera compra, aparecerá aquí.
-            </p>
-
-            <a href="/client/home" class="btn btn-primary">
-                Explorar comercios
-            </a>
-        </div>
-
-    {{/if}}
+    </div>
 
 </div>

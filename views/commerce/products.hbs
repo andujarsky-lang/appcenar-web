@@ -103,18 +103,9 @@
                                                 Editar
                                             </a>
 
-                                            <form
-                                                action="/commerce/products/{{this.id}}/delete"
-                                                method="POST"
-                                                onsubmit="return confirm('¿Está seguro que desea eliminar este producto?');"
-                                            >
-                                                <button
-                                                    type="submit"
-                                                    class="btn btn-sm btn-outline-danger"
-                                                >
-                                                    Eliminar
-                                                </button>
-                                            </form>
+                                            <a href="/commerce/products/{{this.id}}/delete" class="btn btn-sm btn-outline-danger">
+                                                Eliminar
+                                            </a>
 
                                         </div>
                                     </td>

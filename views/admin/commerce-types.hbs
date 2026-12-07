@@ -109,13 +109,7 @@
                                     href="/admin/commerce-types/{{id}}/edit">
                                     Editar
                                 </a>
-                                <button
-                                    class="btn btn-sm btn-outline-danger"
-                                    type="button"
-                                    data-bs-toggle="modal"
-                                    data-bs-target="#delete-{{id}}">
-                                    Eliminar
-                                </button>
+                                <a class="btn btn-sm btn-outline-danger" href="/admin/commerce-types/{{id}}/delete">Eliminar</a>
                             </td>
                         </tr>
                     {{else}}
@@ -129,45 +123,6 @@
             </table>
         </div>
     </div>
-
-    {{#each commerceTypes}}
-        <div class="modal fade" id="delete-{{id}}" tabindex="-1" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content">
-                    <form action="/admin/commerce-types/{{id}}/delete" method="POST">
-                        <div class="modal-header">
-                            <h2 class="modal-title fs-5">Eliminar {{name}}</h2>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-                        </div>
-                        <div class="modal-body">
-                            <div class="alert alert-danger" role="alert">
-                                Esta acción elimina el tipo de comercio y, en cascada,
-                                sus {{commerceCount}} comercio(s), productos, categorías,
-                                pedidos y favoritos relacionados. No se puede deshacer.
-                            </div>
-                            <label class="form-label" for="confirm-{{id}}">
-                                Escribe <strong>{{name}}</strong> para confirmar
-                            </label>
-                            <input
-                                class="form-control"
-                                id="confirm-{{id}}"
-                                name="confirmName"
-                                autocomplete="off"
-                                required>
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
-                                Cancelar
-                            </button>
-                            <button type="submit" class="btn btn-danger">
-                                Eliminar definitivamente
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-    {{/each}}
 
     <nav class="d-flex justify-content-between align-items-center mt-4" aria-label="Paginación">
         <span class="text-secondary small">
