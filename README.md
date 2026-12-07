@@ -23,7 +23,6 @@ endpoints y comparte la misma base de datos MongoDB.
 - [Validaciones](#validaciones)
 - [Pruebas](#pruebas)
 - [Despliegue](#despliegue)
-- [Demo](#demo)
 
 ## Funcionalidades por rol
 
@@ -206,13 +205,4 @@ API_BASE_URL=https://<dominio-de-la-api>/api
 SESSION_SECRET=<texto aleatorio de 32 caracteres o más>
 MONGODB_URI=<cadena de conexión de Atlas>
 MONGODB_DB_NAME=<la misma base que la API>
-```
-
-## Demo
-
-La guía de la demo (cuentas, preparación de datos y recorrido por roles) está en
-[`docs/demo.md`](docs/demo.md). Antes de presentar, en el repositorio de la API:
-
-```bash
-npm run demo:prepare
 ```
