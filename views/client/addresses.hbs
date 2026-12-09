@@ -1,0 +1,88 @@
+<div class="container py-5">
+
+    {{> alerts}}
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <a href="/client/home" class="text-decoration-none">
+                ← Volver al inicio
+            </a>
+
+            <h1 class="display-5 fw-bold mt-3">
+                Mis direcciones
+            </h1>
+
+            <p class="text-secondary">
+                Administra tus direcciones de entrega.
+            </p>
+        </div>
+
+        <a href="/client/addresses/new" class="btn btn-primary">
+            + Agregar dirección
+        </a>
+    </div>
+
+    <div class="row g-4">
+
+        {{#each addresses}}
+
+            <div class="col-md-6 col-lg-4">
+
+                <div class="card h-100 shadow-sm border-0">
+
+                    <div class="card-body p-4">
+
+                        <h2 class="h5 fw-bold">
+                            {{label}}
+                        </h2>
+
+                        <p class="mb-1">
+                            {{street}}
+                        </p>
+
+                        <p class="mb-1">
+                            {{sector}}, {{city}}
+                        </p>
+
+                        <p class="text-secondary mb-4">
+                            <strong>Referencia:</strong>
+                            {{reference}}
+                        </p>
+
+                        <div class="d-flex gap-2">
+
+                            <a
+                                href="/client/addresses/{{_id}}/edit"
+                                class="btn btn-outline-primary btn-sm flex-grow-1"
+                            >
+                                Editar
+                            </a>
+
+                            <a href="/client/addresses/{{_id}}/delete" class="btn btn-outline-danger btn-sm">
+                                Eliminar
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        {{else}}
+
+            <div class="col-12">
+
+                <div class="alert alert-info">
+                    Todavía no tienes direcciones registradas.
+                    Agrega una para utilizarla en tus pedidos.
+                </div>
+
+            </div>
+
+        {{/each}}
+
+    </div>
+
+</div>

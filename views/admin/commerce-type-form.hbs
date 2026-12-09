@@ -1,0 +1,71 @@
+<section class="admin-page">
+    <div class="mb-4">
+        <a class="small text-decoration-none" href="/admin/commerce-types">← Volver a tipos de comercio</a>
+        <h1 class="h2 mt-2 mb-1">{{pageTitle}}</h1>
+        <p class="text-secondary mb-0">
+            El nombre debe ser único. El icono se muestra a los clientes en el catálogo.
+        </p>
+    </div>
+
+    {{#if error}}
+        <div class="alert alert-danger" role="alert">{{error}}</div>
+    {{/if}}
+
+    <form
+        class="card border-0 shadow-sm"
+        action="{{formAction}}"
+        method="POST"
+        enctype="multipart/form-data"
+        onsubmit="return confirm('¿Confirmas que deseas guardar este tipo de comercio?');">
+        <div class="card-body p-4">
+            <div class="row g-3">
+                <div class="col-md-8">
+                    <label class="form-label" for="name">Nombre</label>
+                    <input
+                        class="form-control"
+                        id="name"
+                        name="name"
+                        value="{{type.name}}"
+                        minlength="2"
+                        maxlength="100"
+                        required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="icon">
+                        Icono{{#unless isCreate}} (opcional){{/unless}}
+                    </label>
+                    <input
+                        class="form-control"
+                        id="icon"
+                        name="icon"
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        {{#if isCreate}}required{{/if}}>
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="description">Descripción</label>
+                    <textarea
+                        class="form-control"
+                        id="description"
+                        name="description"
+                        rows="3"
+                        maxlength="500"
+                        required>{{type.description}}</textarea>
+                </div>
+                {{#if type.iconUrl}}
+                    <div class="col-12">
+                        <span class="form-label d-block">Icono actual</span>
+                        <img
+                            class="admin-avatar"
+                            src="{{type.iconUrl}}"
+                            alt="Icono de {{type.name}}">
+                    </div>
+                {{/if}}
+            </div>
+        </div>
+        <div class="card-footer bg-white border-0 px-4 pb-4">
+            <button class="btn btn-primary" type="submit">{{submitLabel}}</button>
+            <a class="btn btn-outline-secondary" href="/admin/commerce-types">Cancelar</a>
+        </div>
+    </form>
+</section>

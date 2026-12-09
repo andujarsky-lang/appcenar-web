@@ -1,0 +1,27 @@
+<div class="row justify-content-center py-5">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-5 text-center">
+
+                <h1 class="h4 fw-bold mb-3">{{message}}</h1>
+
+                {{#if detail}}
+                    <p class="text-secondary mb-4">{{detail}}</p>
+                {{/if}}
+
+                <div class="d-flex justify-content-center gap-3 mt-4">
+                    <a href="{{cancelUrl}}" class="btn btn-outline-secondary px-4">
+                        Cancelar
+                    </a>
+
+                    <form action="{{actionUrl}}" method="POST">
+                        <button type="submit" class="btn btn-danger px-4">
+                            Aceptar
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>

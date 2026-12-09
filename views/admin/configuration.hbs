@@ -1,0 +1,27 @@
+<section class="admin-page">
+    <div class="mb-4">
+        <a class="small text-decoration-none" href="/admin/dashboard">← Volver al dashboard</a>
+        <h1 class="h2 mt-2 mb-1">Configuración</h1>
+        <p class="text-secondary mb-0">
+            Valores generales del sistema.
+        </p>
+    </div>
+
+    {{#if message}}
+        <div class="alert alert-success" role="alert">{{message}}</div>
+    {{/if}}
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h2 class="h5 mb-1">ITBIS</h2>
+                <p class="display-6 fw-bold mb-1">{{itbis}}%</p>
+                <p class="text-secondary mb-0">{{description}}</p>
+            </div>
+
+            <a class="btn btn-primary" href="/admin/configuration/edit">
+                Editar
+            </a>
+        </div>
+    </div>
+</section>

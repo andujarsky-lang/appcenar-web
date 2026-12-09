@@ -1,0 +1,58 @@
+<div class="container py-5">
+
+    {{> alerts}}
+
+    <div class="mb-4">
+        <a href="/client/home" class="btn btn-outline-secondary">
+            ← Volver al inicio
+        </a>
+
+        <h1 class="display-5 fw-bold mt-3">Mis pedidos</h1>
+
+        <p class="text-secondary">
+            Consulta tus pedidos y el estado de cada uno.
+        </p>
+    </div>
+
+    <div class="row g-3">
+
+        {{#each orders}}
+
+            <div class="col-12">
+                <a href="/client/orders/{{id}}" class="card shadow-sm border-0 text-decoration-none text-reset">
+                    <div class="card-body p-4 d-flex align-items-center gap-3 flex-wrap">
+
+                        {{#if commerce.logoUrl}}
+                            <img src="{{commerce.logoUrl}}" alt="Logo de {{commerce.name}}" class="commerce-logo">
+                        {{/if}}
+
+                        <div class="flex-grow-1">
+                            <h2 class="h5 fw-bold mb-1">{{commerce.name}}</h2>
+                            <p class="text-secondary mb-0">{{formattedDate}}</p>
+                            <p class="text-secondary mb-0">Productos: {{productCount}}</p>
+                        </div>
+
+                        <div class="text-end">
+                            <span class="badge {{statusClass}}">{{statusLabel}}</span>
+                            <p class="fw-bold fs-5 mt-2 mb-0">{{formattedTotal}}</p>
+                        </div>
+
+                    </div>
+                </a>
+            </div>
+
+        {{else}}
+
+            <div class="col-12">
+                <div class="alert alert-info">
+                    <h2 class="h5 fw-bold">Todavía no tienes pedidos.</h2>
+                    <p class="mb-3">Cuando realices tu primer pedido, aparecerá aquí.</p>
+                    <a href="/client/home" class="btn btn-primary">Explorar comercios</a>
+                </div>
+            </div>
+
+        {{/each}}
+
+    </div>
+
+</div>

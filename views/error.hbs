@@ -1,0 +1,39 @@
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center p-5">
+                    <h2 class="h4 mb-3">
+                        {{title}}
+                    </h2>
+
+                    <p class="text-secondary mb-4">
+                        {{message}}
+                    </p>
+
+                    {{#if isClient}}
+    <a href="/client/home" class="btn btn-primary">
+        Volver al inicio
+    </a>
+{{else}}
+    {{#if isCommerce}}
+        <a href="/commerce/home" class="btn btn-primary">
+            Volver al inicio
+        </a>
+    {{else}}
+        {{#if isDelivery}}
+            <a href="/delivery/home" class="btn btn-primary">
+                Volver al inicio
+            </a>
+        {{else}}
+            <a href="/" class="btn btn-primary">
+                Volver al inicio
+            </a>
+        {{/if}}
+    {{/if}}
+{{/if}}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,255 @@
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="fw-bold">Detalle de entrega</h1>
+            <p class="text-secondary mb-0">
+                Información del pedido que debes entregar.
+            </p>
+        </div>
+
+        <a href="/delivery/home" class="btn btn-outline-secondary">
+            Volver a mis entregas
+        </a>
+    </div>
+
+    {{#if success}}
+        <div class="alert alert-success">
+            {{success}}
+        </div>
+    {{/if}}
+
+    {{#if error}}
+        <div class="alert alert-danger">
+            {{error}}
+        </div>
+    {{/if}}
+
+    <div class="row g-4">
+
+        <div class="col-lg-8">
+
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0">Información del pedido</h5>
+
+                        <span class="badge bg-{{order.statusClass}}">
+                            {{order.statusLabel}}
+                        </span>
+                    </div>
+
+                    <p>
+                        <strong>Número de pedido:</strong>
+                        #{{order.id}}
+                    </p>
+
+                    <p>
+                        <strong>Fecha:</strong>
+                        {{order.formattedDate}}
+                    </p>
+
+                    <p class="mb-0">
+                        <strong>Cantidad de productos:</strong>
+                        {{order.productCount}}
+                    </p>
+
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+
+                    <h5 class="fw-bold mb-3">Productos del pedido</h5>
+
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+
+                            <thead>
+                                <tr>
+                                    <th>Producto</th>
+                                    <th>Precio unitario</th>
+                                    <th>Cantidad</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+    {{#each order.items}}
+        <tr>
+            <td>
+                <div class="d-flex align-items-center gap-2">
+
+                    {{#if this.imageUrl}}
+                        <img
+                            src="{{this.imageUrl}}"
+                            alt="{{this.name}}"
+                            width="55"
+                            height="55"
+                            class="rounded object-fit-cover"
+                        >
+                    {{else}}
+                        <span class="text-danger small">
+                            Imagen no disponible
+                        </span>
+                    {{/if}}
+
+                    <span class="fw-semibold">
+                        {{this.name}}
+                    </span>
+
+                </div>
+            </td>
+
+            <td>{{this.formattedPrice}}</td>
+            <td>{{this.quantity}}</td>
+            <td>{{this.formattedLineTotal}}</td>
+        </tr>
+    {{/each}}
+</tbody>
+
+                        </table>
+                    </div>
+
+                    <hr>
+
+                    <div class="text-end">
+                        <p class="mb-1">
+                            Subtotal: {{order.formattedSubtotal}}
+                        </p>
+
+                        <p class="mb-1">
+                            ITBIS: {{order.formattedItbis}}
+                        </p>
+
+                        <h5 class="fw-bold">
+                            Total: {{order.formattedTotal}}
+                        </h5>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <div class="col-lg-4">
+
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body">
+
+                    <h5 class="fw-bold mb-3">Información del comercio</h5>
+
+                    {{#if order.commerce}}
+                        <p>
+                            <strong>Nombre:</strong>
+                            {{order.commerce.name}}
+                        </p>
+
+                        <p class="mb-0">
+                            <strong>Teléfono:</strong>
+                            {{order.commerce.phone}}
+                        </p>
+                    {{else}}
+                        <p class="text-secondary">
+                            Información del comercio no disponible.
+                        </p>
+                    {{/if}}
+
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body">
+
+                    <h5 class="fw-bold mb-3">Información del cliente</h5>
+
+                    {{#if order.client}}
+                        <p>
+                            <strong>Nombre:</strong>
+                            {{order.client.firstName}}
+                            {{order.client.lastName}}
+                        </p>
+
+                        <p class="mb-0">
+                            <strong>Teléfono:</strong>
+                            {{order.client.phone}}
+                        </p>
+                    {{else}}
+                        <p class="text-secondary">
+                            Información del cliente no disponible.
+                        </p>
+                    {{/if}}
+
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body">
+
+                    <h5 class="fw-bold mb-3">Dirección de entrega</h5>
+
+                    {{#if order.address}}
+
+                        <p>
+                            <strong>{{order.address.label}}</strong>
+                        </p>
+
+                        <p>{{order.address.street}}</p>
+                        <p>{{order.address.sector}}</p>
+                        <p>{{order.address.city}}</p>
+
+                        {{#if order.address.reference}}
+                            <p class="mb-0">
+                                <strong>Referencia:</strong>
+                                {{order.address.reference}}
+                            </p>
+                        {{/if}}
+
+                    {{else}}
+                        <p class="text-secondary mb-0">
+                            Dirección no disponible.
+                        </p>
+                    {{/if}}
+
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+
+                    <h5 class="fw-bold mb-3">Estado de la entrega</h5>
+
+                    {{#if order.canComplete}}
+
+                        <p class="text-secondary">
+                            Cuando hayas realizado la entrega al cliente,
+                            confirma que el pedido fue completado.
+                        </p>
+
+                        <form
+                            action="/delivery/orders/{{order.id}}/complete"
+                            method="POST"
+                            onsubmit="return confirm('¿Confirmas que la entrega fue completada?');"
+                        >
+                            <button type="submit" class="btn btn-success w-100">
+                                Completar entrega
+                            </button>
+                        </form>
+
+                    {{else}}
+
+                        <div class="alert alert-success mb-0">
+                            Esta entrega ya fue completada.
+                        </div>
+
+                    {{/if}}
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

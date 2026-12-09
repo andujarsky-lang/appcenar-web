@@ -1,0 +1,133 @@
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="mb-1">Panel del repartidor</h1>
+            <p class="text-muted mb-0">
+                Bienvenido. Aquí puedes consultar tus entregas.
+            </p>
+        </div>
+
+        <a href="/delivery/profile" class="btn btn-outline-primary">
+            Mi perfil
+        </a>
+    </div>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Total de entregas</h6>
+                    <h2 class="mb-0">{{totalOrders}}</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Entregas activas</h6>
+                    <h2 class="mb-0">{{activeOrders}}</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="text-muted">Entregas completadas</h6>
+                    <h2 class="mb-0">{{completedOrders}}</h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0">Mis entregas recientes</h5>
+        </div>
+
+        <div class="card-body">
+
+            {{#if orders.length}}
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+
+                        <thead>
+                            <tr>
+                                <th>Pedido</th>
+                                <th>Comercio</th>
+                                <th>Productos</th>
+                                <th>Total</th>
+                                <th>Fecha</th>
+                                <th>Estado</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {{#each orders}}
+                                <tr>
+                                    <td>#{{id}}</td>
+
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            {{#if commerce.logoUrl}}
+                                                <img src="{{commerce.logoUrl}}" alt="" class="commerce-logo-sm">
+                                            {{/if}}
+                                            <span>{{commerce.name}}</span>
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        {{productCount}}
+                                    </td>
+
+                                    <td>
+                                        {{formattedTotal}}
+                                    </td>
+
+                                    <td>
+                                        {{formattedDate}}
+                                    </td>
+
+                                    <td>
+                                        <span class="badge bg-{{statusClass}}">
+                                            {{statusLabel}}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <a
+                                            href="/delivery/orders/{{id}}"
+                                            class="btn btn-sm btn-outline-primary"
+                                        >
+                                            Ver detalle
+                                        </a>
+                                    </td>
+                                </tr>
+                            {{/each}}
+                        </tbody>
+
+                    </table>
+                </div>
+
+            {{else}}
+
+                <div class="text-center py-5">
+                    <h5>No tienes entregas asignadas</h5>
+                    <p class="text-muted mb-0">
+                        Cuando un comercio te asigne un pedido,
+                        aparecerá aquí.
+                    </p>
+                </div>
+
+            {{/if}}
+
+        </div>
+    </div>
+
+</div>

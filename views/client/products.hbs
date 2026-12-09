@@ -1,0 +1,159 @@
+<div class="container py-5">
+
+    {{> alerts}}
+
+    <div class="mb-4">
+        <a href="/client/commerce-types/{{commerce.commerceType}}" class="btn btn-outline-secondary">
+            ← Volver a comercios
+        </a>
+
+        <div class="d-flex align-items-center gap-3 mt-3">
+            {{#if commerce.logoUrl}}
+                <img src="{{commerce.logoUrl}}" alt="Logo de {{commerce.name}}" class="commerce-logo">
+            {{/if}}
+            <div>
+                <h1 class="display-6 fw-bold mb-1">{{commerce.name}}</h1>
+                <p class="text-secondary mb-0">
+                    Horario: {{commerce.openingTime}} - {{commerce.closingTime}}
+                </p>
+            </div>
+        </div>
+
+        {{#if commerce.description}}
+            <p class="text-secondary mt-2">{{commerce.description}}</p>
+        {{/if}}
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Catálogo organizado por categorías -->
+        <div class="col-lg-8">
+
+            {{#each categories}}
+
+                <section class="mb-5">
+                    <h2 class="h3 fw-bold">{{name}}</h2>
+
+                    {{#if description}}
+                        <p class="text-secondary">{{description}}</p>
+                    {{/if}}
+
+                    <div class="row g-4">
+
+                        {{#each products}}
+
+                            <div class="col-sm-6">
+                                <div class="card h-100 shadow-sm border-0">
+
+                                    {{#if imageUrl}}
+                                        <img src="{{imageUrl}}" class="card-img-top" alt="{{name}}"
+                                             style="height: 180px; object-fit: cover;">
+                                    {{/if}}
+
+                                    <div class="card-body d-flex flex-column">
+                                        <h3 class="h5 fw-bold">{{name}}</h3>
+                                        <p class="text-secondary">{{description}}</p>
+                                        <p class="fw-bold fs-5 mt-auto mb-0">{{formattedPrice}}</p>
+
+                                        {{#if isInCart}}
+                                            <span class="badge text-bg-success mt-3 py-2">
+                                                Agregado a tu pedido
+                                            </span>
+                                        {{else}}
+                                            <form action="/client/cart/add/{{_id}}" method="POST" class="mt-3">
+                                                <input type="hidden" name="commerceId" value="{{../../commerce._id}}">
+                                                <button type="submit" class="btn btn-primary w-100">
+                                                    Agregar al pedido
+                                                </button>
+                                            </form>
+                                        {{/if}}
+                                    </div>
+
+                                </div>
+                            </div>
+
+                        {{else}}
+
+                            <div class="col-12">
+                                <div class="alert alert-light border">
+                                    Todavía no hay productos disponibles en esta categoría.
+                                </div>
+                            </div>
+
+                        {{/each}}
+
+                    </div>
+                </section>
+
+            {{else}}
+
+                <div class="alert alert-info">
+                    Este comercio todavía no tiene productos disponibles.
+                </div>
+
+            {{/each}}
+
+        </div>
+
+        <!-- Tarjeta "Mi pedido" -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 order-card-sticky">
+                <div class="card-body p-4">
+
+                    <h2 class="h4 fw-bold mb-3">Mi pedido</h2>
+
+                    {{#if otherCommerceCart}}
+                        <div class="alert alert-warning small">
+                            Tienes un pedido en curso con
+                            <strong>{{otherCommerceCart.commerceName}}</strong>.
+                            Vacíalo para pedir en este comercio.
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <a href="/client/commerces/{{otherCommerceCart.commerceId}}/products"
+                               class="btn btn-outline-primary">
+                                Ir a mi pedido
+                            </a>
+                            <form action="/client/cart/clear" method="POST">
+                                <button type="submit" class="btn btn-outline-danger w-100">
+                                    Vaciar pedido
+                                </button>
+                            </form>
+                        </div>
+                    {{else if cart.hasItems}}
+                        <ul class="list-unstyled mb-3">
+                            {{#each cart.items}}
+                                <li class="d-flex align-items-center gap-2 border-bottom py-2">
+                                    <span class="flex-grow-1">{{name}}</span>
+                                    <span class="fw-semibold">{{formattedPrice}}</span>
+                                    <form action="/client/cart/remove/{{productId}}" method="POST">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                title="Quitar {{name}}" aria-label="Quitar {{name}}">
+                                            ✕
+                                        </button>
+                                    </form>
+                                </li>
+                            {{/each}}
+                        </ul>
+
+                        <div class="d-flex justify-content-between fs-5 mb-3">
+                            <span>Subtotal</span>
+                            <strong>{{cart.formattedSubtotal}}</strong>
+                        </div>
+
+                        <a href="/client/checkout" class="btn btn-primary w-100">
+                            Continuar
+                        </a>
+                    {{else}}
+                        <p class="text-secondary mb-0">
+                            Agrega productos del catálogo para armar tu pedido.
+                        </p>
+                    {{/if}}
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>

@@ -1,0 +1,122 @@
+<div class="container py-5">
+
+    {{> alerts}}
+
+    <div class="mb-4">
+        <a href="/client/home" class="btn btn-outline-secondary">
+            ← Volver al inicio
+        </a>
+
+        <h1 class="display-5 fw-bold mt-3">
+            {{commerceType.name}}
+        </h1>
+
+        <p class="text-secondary">
+            {{commerceType.description}}
+        </p>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <form method="GET"
+                  action="/client/commerce-types/{{commerceType._id}}"
+                  class="row g-2">
+
+                <div class="col-md-10">
+                    <input
+                        type="search"
+                        name="search"
+                        class="form-control"
+                        placeholder="Buscar comercio por nombre"
+                        value="{{search}}"
+                    >
+                </div>
+
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        Buscar
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <p class="fw-semibold mb-3">
+        {{totalCommerces}} comercio(s) de tipo {{commerceType.name}}
+    </p>
+
+    <div class="row g-4">
+
+        {{#each commerces}}
+
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 shadow-sm border-0">
+                    <div class="card-body p-4 d-flex flex-column">
+
+                        <div class="d-flex align-items-start gap-3 mb-3">
+                            <a href="/client/commerces/{{_id}}/products">
+                                {{#if logoUrl}}
+                                    <img src="{{logoUrl}}" alt="Logo de {{name}}" class="commerce-logo">
+                                {{/if}}
+                            </a>
+
+                            <h3 class="h5 fw-bold mb-0 flex-grow-1">
+                                <a href="/client/commerces/{{_id}}/products"
+                                   class="text-decoration-none text-reset">
+                                    {{name}}
+                                </a>
+                            </h3>
+
+                            <form
+                                action="/client/favorites/{{_id}}{{#if isFavorite}}/remove{{/if}}"
+                                method="POST"
+                                class="flex-shrink-0"
+                            >
+                                <input
+                                    type="hidden"
+                                    name="returnTo"
+                                    value="/client/commerce-types/{{../commerceType._id}}{{#if ../search}}?search={{../search}}{{/if}}"
+                                >
+                                {{#if isFavorite}}
+                                    <button type="submit" class="fav-heart fav-heart--on"
+                                            title="Quitar de favoritos"
+                                            aria-label="Quitar {{name}} de favoritos">♥</button>
+                                {{else}}
+                                    <button type="submit" class="fav-heart"
+                                            title="Marcar como favorito"
+                                            aria-label="Marcar {{name}} como favorito">♡</button>
+                                {{/if}}
+                            </form>
+                        </div>
+
+                        {{#if description}}
+                            <p class="text-secondary">{{description}}</p>
+                        {{/if}}
+
+                        <p class="mb-3 small text-secondary">
+                            Horario: {{openingTime}} - {{closingTime}}
+                        </p>
+
+                        <a href="/client/commerces/{{_id}}/products"
+                           class="btn btn-primary mt-auto">
+                            Ver productos
+                        </a>
+
+                    </div>
+                </div>
+            </div>
+
+        {{else}}
+
+            <div class="col-12">
+                <div class="alert alert-info">
+                    No se encontraron comercios para esta búsqueda.
+                </div>
+            </div>
+
+        {{/each}}
+
+    </div>
+
+</div>

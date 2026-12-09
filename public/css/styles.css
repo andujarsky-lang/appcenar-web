@@ -1,0 +1,128 @@
+body {
+    background-color: #f8f9fa;
+    min-height: 100vh;
+}
+
+main {
+    min-height: 75vh;
+}
+
+.card {
+    border-radius: 15px;
+}
+
+.navbar-brand {
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.admin-page {
+    --admin-accent: #6f42c1;
+}
+
+.admin-metric-card {
+    border-top: 4px solid var(--admin-accent) !important;
+}
+
+.metric-label,
+.metric-value {
+    display: block;
+}
+
+.metric-label {
+    color: #6c757d;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.metric-value {
+    color: #212529;
+    font-size: clamp(2rem, 5vw, 3rem);
+    line-height: 1.1;
+    margin: 0.5rem 0;
+}
+
+.admin-users-table thead th {
+    background: #f1f3f5;
+    color: #495057;
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    padding: 1rem;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.admin-users-table tbody td {
+    padding: 1rem;
+}
+
+.admin-avatar {
+    border-radius: 50%;
+    height: 44px;
+    object-fit: cover;
+    width: 44px;
+}
+
+.admin-avatar-placeholder {
+    align-items: center;
+    background: #e9ecef;
+    color: transparent;
+    display: inline-flex;
+    justify-content: center;
+    overflow: hidden;
+}
+
+/* Corazón de favorito en el listado de comercios. */
+.fav-heart {
+    background: transparent;
+    border: 0;
+    color: #adb5bd;
+    cursor: pointer;
+    font-size: 1.75rem;
+    line-height: 1;
+    padding: 0;
+    transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.fav-heart:hover,
+.fav-heart:focus-visible {
+    color: #dc3545;
+    transform: scale(1.15);
+}
+
+.fav-heart--on {
+    color: #dc3545;
+}
+
+/* Iconos de tipos de comercio y logos de comercios */
+.commerce-type-icon,
+.commerce-logo {
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: 12px;
+    flex-shrink: 0;
+}
+
+.commerce-logo-sm {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 10px;
+    flex-shrink: 0;
+}
+
+.product-thumb {
+    width: 56px;
+    height: 56px;
+    object-fit: cover;
+    border-radius: 8px;
+    flex-shrink: 0;
+}
+
+.order-card-sticky {
+    position: sticky;
+    top: 1rem;
+}

@@ -1,0 +1,144 @@
+<section class="admin-page">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3 mb-4">
+        <div>
+            <a class="small text-decoration-none" href="/admin/dashboard">← Volver al dashboard</a>
+            <h1 class="h2 mt-2 mb-1">{{pageTitle}}</h1>
+            <p class="text-secondary mb-0">
+                Administra las categorías generales que agrupan a los comercios.
+            </p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge text-bg-light border fs-6">
+                {{pagination.totalItems}} registros
+            </span>
+            <a class="btn btn-primary" href="/admin/commerce-types/new">
+                Crear tipo de comercio
+            </a>
+        </div>
+    </div>
+
+    {{#if message}}
+        <div class="alert alert-{{messageType}} alert-dismissible fade show" role="alert">
+            {{message}}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
+    {{/if}}
+
+    <form class="card border-0 shadow-sm mb-4" method="GET">
+        <div class="card-body">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-5">
+                    <label class="form-label" for="search">Buscar</label>
+                    <input
+                        class="form-control"
+                        id="search"
+                        name="search"
+                        value="{{filters.search}}"
+                        maxlength="100"
+                        placeholder="Nombre o descripción">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" for="status">Estado</label>
+                    <select class="form-select" id="status" name="status">
+                        <option value="all" {{#if filters.statusAll}}selected{{/if}}>Todos</option>
+                        <option value="active" {{#if filters.statusActive}}selected{{/if}}>Activos</option>
+                        <option value="inactive" {{#if filters.statusInactive}}selected{{/if}}>Inactivos</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" for="sortBy">Ordenar por</label>
+                    <select class="form-select" id="sortBy" name="sortBy">
+                        <option value="name" {{#if filters.sortName}}selected{{/if}}>Nombre</option>
+                        <option value="createdAt" {{#if filters.sortCreatedAt}}selected{{/if}}>Fecha</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" for="sortDirection">Dirección</label>
+                    <select class="form-select" id="sortDirection" name="sortDirection">
+                        <option value="asc" {{#if filters.directionAsc}}selected{{/if}}>Ascendente</option>
+                        <option value="desc" {{#if filters.directionDesc}}selected{{/if}}>Descendente</option>
+                    </select>
+                </div>
+                <div class="col-md-1 d-grid">
+                    <button class="btn btn-primary" type="submit">Ir</button>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <div class="card border-0 shadow-sm overflow-hidden">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0 admin-users-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Tipo de comercio</th>
+                        <th scope="col">Comercios</th>
+                        <th scope="col">Creado</th>
+                        <th scope="col">Estado</th>
+                        <th scope="col" class="text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#each commerceTypes}}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    {{#if iconUrl}}
+                                        <img class="admin-avatar" src="{{iconUrl}}" alt="">
+                                    {{else}}
+                                        <span class="admin-avatar admin-avatar-placeholder" aria-hidden="true">
+                                            {{name}}
+                                        </span>
+                                    {{/if}}
+                                    <div>
+                                        <strong class="d-block">{{name}}</strong>
+                                        <small class="text-secondary">
+                                            {{#if description}}{{description}}{{else}}Sin descripción{{/if}}
+                                        </small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{commerceCount}}</td>
+                            <td>{{createdAtLabel}}</td>
+                            <td>
+                                <span class="badge text-bg-{{statusClass}}">{{statusLabel}}</span>
+                            </td>
+                            <td class="text-end">
+                                <a
+                                    class="btn btn-sm btn-outline-primary"
+                                    href="/admin/commerce-types/{{id}}/edit">
+                                    Editar
+                                </a>
+                                <a class="btn btn-sm btn-outline-danger" href="/admin/commerce-types/{{id}}/delete">Eliminar</a>
+                            </td>
+                        </tr>
+                    {{else}}
+                        <tr>
+                            <td colspan="5" class="text-center py-5 text-secondary">
+                                No encontramos tipos de comercio con esos filtros.
+                            </td>
+                        </tr>
+                    {{/each}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <nav class="d-flex justify-content-between align-items-center mt-4" aria-label="Paginación">
+        <span class="text-secondary small">
+            Página {{pagination.page}} de {{pagination.totalPages}}
+        </span>
+        <div class="btn-group">
+            {{#if pagination.hasPrevious}}
+                <a class="btn btn-outline-primary" href="{{pagination.previousUrl}}">Anterior</a>
+            {{else}}
+                <button class="btn btn-outline-secondary" disabled>Anterior</button>
+            {{/if}}
+            {{#if pagination.hasNext}}
+                <a class="btn btn-outline-primary" href="{{pagination.nextUrl}}">Siguiente</a>
+            {{else}}
+                <button class="btn btn-outline-secondary" disabled>Siguiente</button>
+            {{/if}}
+        </div>
+    </nav>
+</section>
