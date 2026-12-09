@@ -23,19 +23,26 @@ const describeError = (error, fallbackMessage) => {
     return { status, message };
 };
 
+// Solo se registran los errores inesperados; los de negocio ya se muestran al usuario.
+const logIfUnexpected = (status, fallbackMessage, error) => {
+    if (status >= 500) {
+        console.error(fallbackMessage, error);
+    }
+};
+
 // Mostrar la página de error genérica.
 const renderError = (res, error, fallbackMessage, title = 'Error') => {
-    console.error(fallbackMessage, error);
-
     const { status, message } = describeError(error, fallbackMessage);
+    logIfUnexpected(status, fallbackMessage, error);
 
     return res.status(status).render('error', { title, message });
 };
 
 // Guardar el error como mensaje flash para mostrarlo tras redirigir.
 const flashError = (req, error, fallbackMessage) => {
-    console.error(fallbackMessage, error);
-    req.session.flashError = describeError(error, fallbackMessage).message;
+    const { status, message } = describeError(error, fallbackMessage);
+    logIfUnexpected(status, fallbackMessage, error);
+    req.session.flashError = message;
 };
 
 module.exports = {
