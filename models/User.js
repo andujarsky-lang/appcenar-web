@@ -36,7 +36,7 @@ const userSchema = new mongoose.Schema(
       trim: true,
       default: null,
     },
-    // Cédula; required for administrators created from the web app.
+    // Cédula; obligatoria para los administradores.
     identityCard: {
       type: String,
       trim: true,

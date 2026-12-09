@@ -19,7 +19,6 @@ const app = express();
 // Necesario detrás del proxy de Railway para detectar HTTPS (cookie segura).
 app.set('trust proxy', config.trustProxy);
 
-// Configuración de Handlebars
 app.engine('hbs', engine({
     extname: '.hbs',
     defaultLayout: 'layout',
@@ -30,7 +29,6 @@ app.engine('hbs', engine({
 app.set('view engine', 'hbs');
 app.set('views', path.join(__dirname, 'views'));
 
-// Archivos estáticos
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.use(
@@ -40,11 +38,9 @@ app.use(
     )
 );
 
-// Procesamiento de formularios
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
-// Configuración de sesiones
 app.use(session({
     secret: config.sessionSecret,
     resave: false,
@@ -76,7 +72,6 @@ app.use('/admin', adminRoutes);
 app.use(notFound);
 app.use(errorHandler);
 
-// Iniciar servidor
 const PORT = config.port;
 
 connectDatabase()
